@@ -12,32 +12,55 @@ from io import BytesIO
 Image.MAX_IMAGE_PIXELS = 10_000_000
 
 issue_body = os.environ.get("ISSUE_BODY", "")
-author = os.environ.get("AUTHOR", "Anonymous")
+uploader = os.environ.get("AUTHOR", "Anonymous")
 issue_number = os.environ.get("ISSUE_NUMBER", "0")
+is_approved = os.environ.get("IS_APPROVED", "false").lower() == "true"
 
-def fail(msg):
+def set_status(status, msg):
+    with open("bot_status.txt", "w", encoding="utf-8") as f:
+        f.write(status)
     with open("bot_message.txt", "w", encoding="utf-8") as f:
         f.write(msg)
+
+def fail(msg):
+    set_status("FAILED", msg)
     print("ERROR:", msg)
     sys.exit(1)
 
 def extract_section(title, text):
     pattern = rf"### {title}\s*\n\s*(.*?)(?=\n### |$)"
     match = re.search(pattern, text, re.DOTALL)
-    return match.group(1).strip() if match else None
+    val = match.group(1).strip() if match else None
+    return None if not val or val == "_No response_" else val
 
 name = extract_section("Sprite Name", issue_body)
+artist = extract_section(r"Artist Name \(if different from you\)", issue_body) or uploader
 tags_raw = extract_section("Tags", issue_body)
 size_raw = extract_section(r"Monster Size \(if monster\)", issue_body)
+keywords_raw = extract_section(r"Search Keywords / Custom Tags \(optional\)", issue_body)
 image_section = extract_section(r"Upload PNG \(.*?\)", issue_body)
+rights_section = extract_section(r"Rights & Free-Use Confirmation", issue_body)
 
-if not name or not tags_raw or not image_section or tags_raw == "_No response_":
+if not rights_section or "- [x]" not in rights_section.lower():
+    fail("You must check the Rights & Free-Use Confirmation box before submitting.")
+
+if not name or not tags_raw or not image_section:
     fail("Missing required fields in the submission form.")
 
 tags = [t.strip().lower() for t in tags_raw.split(",") if t.strip()]
 monster_size = None
-if "monster" in tags and size_raw and size_raw.lower() not in ("n/a", "none", "_no response_"):
+if "monster" in tags and size_raw and size_raw.lower() not in ("n/a", "none"):
     monster_size = size_raw.lower()
+
+keywords = []
+if keywords_raw:
+    seen = set()
+    for k in keywords_raw.split(","):
+        cleaned = k.strip()
+        if cleaned and cleaned.lower() not in seen and len(cleaned) <= 30:
+            seen.add(cleaned.lower())
+            keywords.append(cleaned)
+    keywords = keywords[:15]
 
 img_match = re.search(r'https://[^\s\)\"\'\>]+', image_section)
 if not img_match:
@@ -67,6 +90,32 @@ rgba = img.convert("RGBA")
 raw_pixels = rgba.tobytes()
 pixel_hash = hashlib.sha256(raw_pixels).hexdigest()
 
+# Check deleted_hashes.json
+deleted_path = "deleted_hashes.json"
+deleted_list = []
+if os.path.exists(deleted_path):
+    with open(deleted_path, "r", encoding="utf-8") as f:
+        try:
+            deleted_list = json.load(f)
+        except json.JSONDecodeError:
+            deleted_list = []
+
+deleted_match = next((d for d in deleted_list if d.get("hash") == pixel_hash), None)
+if deleted_match and not is_approved:
+    set_status(
+        "NEEDS_APPROVAL",
+        f"Hold on: this exact image matches a previously deleted sprite (**'{deleted_match.get('name', 'unknown')}'**).\n\n"
+        f"Automatic publishing is blocked. A repository owner must review this and add the **`approved`** label to allow re-uploading."
+    )
+    print("Matched deleted hash; awaiting owner approval.")
+    sys.exit(0)
+
+if deleted_match and is_approved:
+    deleted_list = [d for d in deleted_list if d.get("hash") != pixel_hash]
+    with open(deleted_path, "w", encoding="utf-8") as f:
+        json.dump(deleted_list, f, indent=2)
+
+# Check duplicates in sprites.json
 json_path = "sprites.json"
 sprites = []
 if os.path.exists(json_path):
@@ -112,9 +161,11 @@ rgba.save(save_path, "PNG", optimize=True)
 new_entry = {
     "id": sprite_id,
     "name": name,
+    "artist": artist,
+    "uploader": uploader,
     "tags": tags,
     "size": monster_size,
-    "author": author,
+    "keywords": keywords,
     "file": save_path,
     "width": width,
     "height": height,
@@ -129,10 +180,9 @@ sprites.append(new_entry)
 with open(json_path, "w", encoding="utf-8") as f:
     json.dump(sprites, f, indent=2)
 
-with open("bot_message.txt", "w", encoding="utf-8") as f:
-    f.write(
-        f"Sprite **{name}** (`{sprite_id}`, {width}x{height}, {enc['paletteSize']} colors) published!\n\n"
-        f"**Slice & Dice string:**\n```\n{enc['code']}\n```"
-    )
-
-print(f"Published '{name}' ({sprite_id}) by {author}!")
+set_status(
+    "PUBLISHED",
+    f"Sprite **{name}** (`{sprite_id}`, {width}x{height}, {enc['paletteSize']} colors, artist: **{artist}**, uploaded by: @{uploader}) published!\n\n"
+    f"**Slice & Dice string:**\n```\n{enc['code']}\n```"
+)
+print(f"Published '{name}' ({sprite_id})!")

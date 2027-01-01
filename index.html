@@ -208,7 +208,7 @@
 					color: var(--muted);
 					}
 
-					.author-filter-badge {
+					.person-filter-badge {
 					background: #2e2a5c;
 					border: 1px solid var(--accent);
 					color: #e0e7ff;
@@ -219,7 +219,7 @@
 					gap: 6px;
 					font-size: 0.8rem;
 					}
-					.author-filter-badge button {
+					.person-filter-badge button {
 					background: none;
 					border: none;
 					color: #fff;
@@ -230,13 +230,13 @@
 
 					main {
 					max-width: 1320px;
-					margin: 1rem auto 3rem;
+					margin: 1rem auto 2rem;
 					padding: 0 1.5rem;
 					}
 
 					.gallery {
 					display: grid;
-					grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+					grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
 					gap: 16px;
 					}
 
@@ -247,7 +247,7 @@
 					padding: 14px;
 					display: flex;
 					flex-direction: column;
-					gap: 10px;
+					gap: 9px;
 					transition: border-color 0.15s;
 					}
 					.card:hover { border-color: #4b526d; }
@@ -329,25 +329,43 @@
 					background: #2b2315;
 					color: #fbbf24;
 					}
+					.kw-badge {
+					font-size: 0.68rem;
+					padding: 1px 6px;
+					border-radius: 4px;
+					background: #171a26;
+					color: var(--muted);
+					border: 1px solid #2b3042;
+					cursor: pointer;
+					}
+					.kw-badge:hover { color: var(--text); border-color: var(--accent); }
 
 					.card-meta {
 					display: flex;
-					justify-content: space-between;
-					align-items: center;
-					font-size: 0.78rem;
+					flex-direction: column;
+					gap: 2px;
+					font-size: 0.77rem;
 					color: var(--muted);
 					}
 
-					.author-btn {
+					.meta-row {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					gap: 6px;
+					flex-wrap: wrap;
+					}
+
+					.person-btn {
 					background: none;
 					border: none;
 					color: #93c5fd;
 					padding: 0;
-					font-size: 0.78rem;
+					font-size: 0.77rem;
 					cursor: pointer;
 					text-decoration: underline;
 					}
-					.author-btn:hover { color: #bfdbfe; }
+					.person-btn:hover { color: #bfdbfe; }
 
 					.copy-row {
 					display: flex;
@@ -409,6 +427,16 @@
 					border-radius: 10px;
 					}
 
+					footer {
+					max-width: 1320px;
+					margin: 0 auto 2.5rem;
+					padding: 1rem 1.5rem 0;
+					border-top: 1px solid var(--border);
+					font-size: 0.8rem;
+					color: var(--muted);
+					text-align: center;
+					}
+
 					.modal-backdrop {
 					position: fixed;
 					inset: 0;
@@ -465,6 +493,10 @@
 					font-weight: 600;
 					color: #d1d5db;
 					}
+					.field-hint {
+					font-size: 0.76rem;
+					color: var(--muted);
+					}
 
 					.dropzone {
 					border: 2px dashed var(--border);
@@ -497,6 +529,23 @@
 					border-radius: 6px;
 					font-size: 0.84rem;
 					cursor: pointer;
+					}
+
+					.rights-label {
+					display: flex;
+					gap: 10px;
+					align-items: flex-start;
+					background: #141620;
+					border: 1px solid var(--border);
+					padding: 10px 12px;
+					border-radius: 6px;
+					font-size: 0.8rem;
+					color: #d1d5db;
+					cursor: pointer;
+					}
+					.rights-label input {
+					margin-top: 3px;
+					flex-shrink: 0;
 					}
 
 					.info-box {
@@ -565,7 +614,7 @@
 					  type="search"
 					  id="search-input"
 					  class="search-input"
-					  placeholder="Search by sprite name, tag, monster size, or author..."
+					  placeholder="Search by name, keywords (e.g. TV, television), tag, monster size, artist, or uploader..."
 					  oninput="applyFilters()"
         >
 
@@ -620,12 +669,17 @@
 
 		<div class="status-bar">
 			<div id="result-count">Loading sprites...</div>
-			<div id="author-filter-wrap"></div>
+			<div id="person-filter-wrap"></div>
 		</div>
 
 		<main>
 			<div class="gallery" id="gallery"></div>
 		</main>
+
+		<footer>
+			All sprites in this repository are submitted by their artists or uploaders with permission for free community use in Slice &amp; Dice mods.
+			Notice an issue or need a takedown? Use <strong>Update / Delete</strong> on any sprite card.
+		</footer>
 
 		<!-- Inspector / Compression Modal -->
 		<div id="inspect-modal" class="modal-backdrop" onclick="if(event.target===this) closeInspectModal()">
@@ -642,6 +696,7 @@
 					<div style="flex:1; min-width:200px; display:flex; flex-direction:column; gap:8px;">
 						<div id="inspect-meta" style="font-size:0.86rem; color:var(--muted);"></div>
 						<div id="inspect-tags" class="tag-list"></div>
+						<div id="inspect-keywords" class="tag-list"></div>
 						<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
 							<a id="inspect-download" class="btn" download="">Download PNG</a>
 							<a id="inspect-update-link" class="btn" target="_blank" rel="noopener">Update / Delete</a>
@@ -783,16 +838,22 @@
 
 				<div class="field-group">
 					<label for="upload-name">2. Sprite Name *</label>
-					<input type="text" id="upload-name" class="search-input" maxlength="50" placeholder="e.g., Wolf, Ace, Dead Crow">
+					<input type="text" id="upload-name" class="search-input" maxlength="50" placeholder="e.g., CRT Hero, Wolf, Ace">
       </div>
 
 				<div class="field-group">
-					<label for="upload-author">3. Creator / Author Name (optional)</label>
-					<input type="text" id="upload-author" class="search-input" maxlength="40" placeholder="Your handle (defaults to Community)">
+					<label for="upload-uploader">3. Your Name / Handle (optional)</label>
+					<input type="text" id="upload-uploader" class="search-input" maxlength="40" placeholder="Defaults to Community">
       </div>
 
 				<div class="field-group">
-					<label>4. Content Tags *</label>
+					<label for="upload-artist">4. Original Artist Name (if different from you)</label>
+					<input type="text" id="upload-artist" class="search-input" maxlength="40" placeholder="Leave blank if you drew it yourself (e.g., A3um)">
+						<div class="field-hint">If blank, you will be credited as the artist.</div>
+					</div>
+
+				<div class="field-group">
+					<label>5. Content Tags *</label>
 					<div class="check-grid" id="upload-tags">
 						<label class="check-item">
 							<input type="checkbox" value="hero" onchange="toggleUploadMonsterSize()"> hero
@@ -827,7 +888,19 @@
 				</div>
 
 				<div class="field-group">
-					<label>5. Spam Check</label>
+					<label for="upload-keywords">6. Search Keywords (optional)</label>
+					<input type="text" id="upload-keywords" class="search-input" placeholder="Comma-separated, e.g., TV, Television, Channel">
+      </div>
+
+				<label class="rights-label">
+					<input type="checkbox" id="upload-rights">
+						<span>
+							<strong>Rights &amp; Free-Use Agreement *:</strong> I confirm that I am the artist/rights holder OR have the artist's permission to upload this sprite, and I understand that by uploading it here it is made freely available for anyone to use in Slice &amp; Dice mods.
+						</span>
+					</label>
+
+				<div class="field-group">
+					<label>7. Spam Check</label>
 					<div id="turnstile-container"></div>
 				</div>
 
@@ -847,9 +920,10 @@
 			const TURNSTILE_SITE_KEY = '0x4AAAAAAHM3NsBuI8SmrxNa';
 
 			let allSprites = [];
+			let deletedHashes = new Set();
 			let activeCategory = 'all';
 			let activeMonsterSize = 'all';
-			let activeAuthor = null;
+			let activePersonFilter = null; // { role: 'artist' | 'uploader', value: string }
 			let previewBgClass = 'bg-dark';
 			let inspectedSprite = null;
 
@@ -868,6 +942,12 @@
 			? raw.tags.map(t => String(t).toLowerCase())
 			: (raw.tag ? [String(raw.tag).toLowerCase()] : ['other']);
 
+			const uploader = raw.uploader || raw.author || 'Unknown';
+			const artist = raw.artist || raw.author || uploader;
+			const keywords = Array.isArray(raw.keywords)
+			? raw.keywords.map(k => String(k).trim()).filter(Boolean)
+			: [];
+
 			const file = raw.file || '';
 			const fallbackId = file.replace(/^images\//, '').replace(/\.png$/i, '') || `sprite_${index}`;
 
@@ -875,23 +955,36 @@
 			index,
 			id: raw.id || fallbackId,
 			name: raw.name || 'Unnamed Sprite',
+			artist,
+			uploader,
 			tags,
 			size: raw.size ? String(raw.size).toLowerCase() : null,
-			author: raw.author || 'Unknown',
+			keywords,
 			file,
 			width: raw.width || null,
 			height: raw.height || null,
 			colors: raw.colors || null,
 			compression: typeof raw.compression === 'number' ? raw.compression : 0,
-			code: raw.code || ''
+			code: raw.code || '',
+			hash: raw.hash || ''
 			};
 			}
 
 			async function loadSprites() {
 			try {
-			const res = await fetch('sprites.json?nocache=' + Date.now());
-			const data = await res.json();
+			const [spritesRes, deletedRes] = await Promise.all([
+			fetch('sprites.json?nocache=' + Date.now()),
+			fetch('deleted_hashes.json?nocache=' + Date.now()).catch(() => null)
+			]);
+			const data = await spritesRes.json();
 			allSprites = (Array.isArray(data) ? data : []).map(normalizeSprite);
+
+			if (deletedRes && deletedRes.ok) {
+			const delData = await deletedRes.json();
+			if (Array.isArray(delData)) {
+			deletedHashes = new Set(delData.map(d => d.hash).filter(Boolean));
+			}
+			}
 			applyFilters();
 			} catch (err) {
 			document.getElementById('result-count').textContent = 'Could not load sprites.json';
@@ -935,15 +1028,21 @@
 			applyFilters();
 			}
 
-			function filterByAuthor(author) {
-			activeAuthor = author;
+			function filterByPerson(role, value) {
+			activePersonFilter = { role, value };
 			applyFilters();
 			window.scrollTo({ top: 0, behavior: 'smooth' });
 			}
 
-			function clearAuthorFilter() {
-			activeAuthor = null;
+			function clearPersonFilter() {
+			activePersonFilter = null;
 			applyFilters();
+			}
+
+			function searchByKeyword(kw) {
+			document.getElementById('search-input').value = kw;
+			applyFilters();
+			window.scrollTo({ top: 0, behavior: 'smooth' });
 			}
 
 			function changePreviewBg(cls) {
@@ -965,16 +1064,21 @@
 			if (activeCategory === 'monster' && activeMonsterSize !== 'all' && sprite.size !== activeMonsterSize) {
 			return false;
 			}
-			if (activeAuthor && sprite.author.toLowerCase() !== activeAuthor.toLowerCase()) {
+			if (activePersonFilter) {
+			const targetVal = activePersonFilter.role === 'artist' ? sprite.artist : sprite.uploader;
+			if (targetVal.toLowerCase() !== activePersonFilter.value.toLowerCase()) {
 			return false;
+			}
 			}
 			if (q) {
 			const haystack = [
 			sprite.name,
-			sprite.author,
+			sprite.artist,
+			sprite.uploader,
 			sprite.id,
 			...sprite.tags,
-			sprite.size || ''
+			sprite.size || '',
+			...sprite.keywords
 			].join(' ').toLowerCase();
 			if (!haystack.includes(q)) return false;
 			}
@@ -997,17 +1101,18 @@
 			document.getElementById('result-count').textContent =
 			`Showing ${visibleCount} of ${allSprites.length} sprite${allSprites.length === 1 ? '' : 's'}`;
 
-			const wrap = document.getElementById('author-filter-wrap');
+			const wrap = document.getElementById('person-filter-wrap');
 			wrap.innerHTML = '';
-			if (activeAuthor) {
+			if (activePersonFilter) {
 			const badge = document.createElement('span');
-			badge.className = 'author-filter-badge';
+			badge.className = 'person-filter-badge';
+			const roleLabel = activePersonFilter.role === 'artist' ? 'Artist' : 'Uploader';
 			const label = document.createElement('span');
-			label.textContent = `Author: ${activeAuthor}`;
+			label.textContent = `${roleLabel}: ${activePersonFilter.value}`;
 			const clearBtn = document.createElement('button');
 			clearBtn.textContent = '×';
-			clearBtn.title = 'Clear author filter';
-			clearBtn.onclick = clearAuthorFilter;
+			clearBtn.title = 'Clear filter';
+			clearBtn.onclick = clearPersonFilter;
 			badge.appendChild(label);
 			badge.appendChild(clearBtn);
 			wrap.appendChild(badge);
@@ -1035,6 +1140,14 @@
 			if (res.ok) return res;
 			}
 			return { ok: false, error: 'Too many colors (>63)' };
+			}
+
+			async function computeCanvasRgbaHash(canvas) {
+			if (!window.crypto || !window.crypto.subtle) return null;
+			const ctx = canvas.getContext('2d');
+			const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+			const hashBuf = await crypto.subtle.digest('SHA-256', data.buffer);
+			return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
 			}
 
 			function renderGallery(sprites) {
@@ -1092,23 +1205,50 @@
 			sb.textContent = sprite.size;
 			tagList.appendChild(sb);
 			}
+			sprite.keywords.slice(0, 4).forEach(kw => {
+			const kb = document.createElement('button');
+			kb.className = 'kw-badge';
+			kb.textContent = kw;
+			kb.title = `Search for "${kw}"`;
+			kb.onclick = () => searchByKeyword(kw);
+			tagList.appendChild(kb);
+			});
 
 			const meta = document.createElement('div');
 			meta.className = 'card-meta';
-			const bySpan = document.createElement('span');
-			bySpan.textContent = 'By ';
-			const authorBtn = document.createElement('button');
-			authorBtn.className = 'author-btn';
-			authorBtn.textContent = sprite.author;
-			authorBtn.title = `Show only sprites by ${sprite.author}`;
-			authorBtn.onclick = () => filterByAuthor(sprite.author);
-			bySpan.appendChild(authorBtn);
+
+			const row1 = document.createElement('div');
+			row1.className = 'meta-row';
+			const artistSpan = document.createElement('span');
+			artistSpan.textContent = 'Artist: ';
+			const artistBtn = document.createElement('button');
+			artistBtn.className = 'person-btn';
+			artistBtn.textContent = sprite.artist;
+			artistBtn.title = `Show only sprites by artist ${sprite.artist}`;
+			artistBtn.onclick = () => filterByPerson('artist', sprite.artist);
+			artistSpan.appendChild(artistBtn);
 
 			const idSpan = document.createElement('span');
 			idSpan.textContent = `#${sprite.id}`;
 			idSpan.style.opacity = '0.7';
-			meta.appendChild(bySpan);
-			meta.appendChild(idSpan);
+			row1.appendChild(artistSpan);
+			row1.appendChild(idSpan);
+			meta.appendChild(row1);
+
+			if (sprite.uploader.toLowerCase() !== sprite.artist.toLowerCase()) {
+			const row2 = document.createElement('div');
+			row2.className = 'meta-row';
+			const upSpan = document.createElement('span');
+			upSpan.textContent = 'Uploaded by: ';
+			const upBtn = document.createElement('button');
+			upBtn.className = 'person-btn';
+			upBtn.textContent = sprite.uploader;
+			upBtn.title = `Show only sprites uploaded by ${sprite.uploader}`;
+			upBtn.onclick = () => filterByPerson('uploader', sprite.uploader);
+			upSpan.appendChild(upBtn);
+			row2.appendChild(upSpan);
+			meta.appendChild(row2);
+			}
 
 			const copyRow = document.createElement('div');
 			copyRow.className = 'copy-row';
@@ -1244,8 +1384,12 @@
 
 			const dimsText = sprite.width ? `${sprite.width}x${sprite.height}px` : 'Unknown size';
 			const colorsText = sprite.colors ? ` · ${sprite.colors} colors` : '';
+			const creditText = sprite.uploader.toLowerCase() === sprite.artist.toLowerCase()
+			? `Artist: ${sprite.artist}`
+			: `Artist: ${sprite.artist} · Uploaded by: ${sprite.uploader}`;
+
 			document.getElementById('inspect-meta').textContent =
-			`ID: ${sprite.id} · By ${sprite.author} · ${dimsText}${colorsText}`;
+			`ID: ${sprite.id} · ${creditText} · ${dimsText}${colorsText}`;
 
 			const tagsWrap = document.getElementById('inspect-tags');
 			tagsWrap.innerHTML = '';
@@ -1261,6 +1405,19 @@
 			sb.textContent = sprite.size;
 			tagsWrap.appendChild(sb);
 			}
+
+			const kwWrap = document.getElementById('inspect-keywords');
+			kwWrap.innerHTML = '';
+			sprite.keywords.forEach(kw => {
+			const kb = document.createElement('button');
+			kb.className = 'kw-badge';
+			kb.textContent = kw;
+			kb.onclick = () => {
+			closeInspectModal();
+			searchByKeyword(kw);
+			};
+			kwWrap.appendChild(kb);
+			});
 
 			const dl = document.getElementById('inspect-download');
 			dl.href = sprite.file;
@@ -1429,7 +1586,7 @@
 
 			const reader = new FileReader();
 			reader.onload = () => {
-			previewImg.onload = () => {
+			previewImg.onload = async () => {
 			const w = previewImg.naturalWidth;
 			const h = previewImg.naturalHeight;
 			if (w < 1 || w > 63 || h < 1 || h > 126) {
@@ -1438,30 +1595,36 @@
             return;
           }
 
-          // Re-export clean stripped PNG via canvas so payload stays compact
           const canvas = document.createElement('canvas');
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(previewImg, 0, 0);
-          const cleanDataUrl = canvas.toDataURL('image/png');
-          const b64 = cleanDataUrl.split(',')[1];
-          if (b64.length > 52000) {
-            info.className = 'info-box error';
-            info.textContent = 'Encoded PNG is too large (>38 KB). Try simplifying or using GitHub Issues.';
-            return;
-          }
 
-          const enc = encodeWithAutoFallback(previewImg);
-          if (!enc.ok) {
-            info.className = 'info-box error';
-            info.textContent = enc.error;
-            return;
-          }
+          const hash = await computeCanvasRgbaHash(canvas);
+          if (hash && deletedHashes.has(hash)) {
+			info.className = 'info-box error';
+			info.textContent = 'This sprite was previously deleted and cannot be auto-uploaded. Use "Submit via GitHub Issues" below if you want to request moderator review.';
+			return;
+			}
 
-          // Client-side duplicate check against loaded gallery
-          const dup = allSprites.find(s => s.code && s.code === enc.code);
+			const cleanDataUrl = canvas.toDataURL('image/png');
+			const b64 = cleanDataUrl.split(',')[1];
+			if (b64.length > 52000) {
+			info.className = 'info-box error';
+			info.textContent = 'Encoded PNG is too large (>38 KB). Try simplifying or using GitHub Issues.';
+			return;
+			}
+
+			const enc = encodeWithAutoFallback(previewImg);
+			if (!enc.ok) {
+			info.className = 'info-box error';
+			info.textContent = enc.error;
+			return;
+			}
+
+			const dup = allSprites.find(s => (hash && s.hash === hash) || (s.code && s.code === enc.code));
 			if (dup) {
 			info.className = 'info-box error';
 			info.textContent = `Duplicate detected! This exact sprite is already in the gallery as "${dup.name}" (#${dup.id}).`;
@@ -1504,7 +1667,9 @@
 			return;
 			}
 
-			const author = document.getElementById('upload-author').value.trim() || 'Community';
+			const uploader = document.getElementById('upload-uploader').value.trim() || 'Community';
+			const artist = document.getElementById('upload-artist').value.trim() || uploader;
+
 			const tags = Array.from(document.querySelectorAll('#upload-tags input:checked')).map(i => i.value);
 			if (tags.length === 0) {
 			showStatus('Please select at least one Content Tag.', true);
@@ -1513,6 +1678,14 @@
 
 			const sizeVal = document.getElementById('upload-size').value;
 			const size = (tags.includes('monster') && sizeVal !== 'n/a') ? sizeVal : null;
+
+			const kwRaw = document.getElementById('upload-keywords').value;
+			const keywords = [...new Set(kwRaw.split(',').map(k => k.trim()).filter(k => k.length > 0 && k.length <= 30))].slice(0, 15);
+
+			if (!document.getElementById('upload-rights').checked) {
+			showStatus('Please check the Rights & Free-Use Agreement box.', true);
+			return;
+			}
 
 			if (!turnstileToken) {
 			showStatus('Please complete the Spam Check box above.', true);
@@ -1529,9 +1702,12 @@
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 			name,
-			author,
+			artist,
+			uploader,
 			tags,
 			size,
+			keywords,
+			rightsConfirmed: true,
 			imageBase64: uploadPngBase64,
 			turnstileToken
 			})
@@ -1543,6 +1719,9 @@
 			} else {
 			showStatus(data.message || 'Uploaded! Refresh in ~45 seconds to see it in the gallery.', false);
 			document.getElementById('upload-name').value = '';
+			document.getElementById('upload-artist').value = '';
+			document.getElementById('upload-keywords').value = '';
+			document.getElementById('upload-rights').checked = false;
 			document.getElementById('upload-file-input').value = '';
 			document.getElementById('upload-preview-box').style.display = 'none';
 			document.querySelectorAll('#upload-tags input').forEach(cb => { cb.checked = false; });

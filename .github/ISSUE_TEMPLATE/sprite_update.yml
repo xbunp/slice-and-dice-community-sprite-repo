@@ -28,6 +28,12 @@ body:
       label: New Sprite Name (optional)
       description: Leave blank to keep the current name.
 
+  - type: input
+    id: artist
+    attributes:
+      label: New Artist Name (optional)
+      description: Leave blank to keep the current artist name.
+
   - type: dropdown
     id: tags
     attributes:
@@ -54,6 +60,12 @@ body:
         - hero-sized
         - big
         - huge
+
+  - type: input
+    id: keywords
+    attributes:
+      label: New Search Keywords (optional)
+      description: Comma-separated keywords (replaces existing keywords). Leave blank to keep current.
 
   - type: textarea
     id: image

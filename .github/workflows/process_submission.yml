@@ -2,7 +2,7 @@ name: Process Sprite Submission
 
 on:
   issues:
-    types: [opened]
+    types: [opened, labeled]
   repository_dispatch:
     types: [web-sprite-upload]
 
@@ -47,7 +47,11 @@ jobs:
           git diff --cached --quiet || (git commit -m "Add web-uploaded sprite" && git push)
 
   publish:
-    if: github.event_name == 'issues' && (contains(github.event.issue.labels.*.name, 'sprite-submission') || startsWith(github.event.issue.title, '[Sprite]:'))
+    if: |
+      github.event_name == 'issues' &&
+      github.event.issue.state == 'open' &&
+      (github.event.action == 'opened' || (github.event.action == 'labeled' && github.event.label.name == 'approved')) &&
+      (contains(github.event.issue.labels.*.name, 'sprite-submission') || startsWith(github.event.issue.title, '[Sprite]:'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,35 +81,43 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
           AUTHOR: ${{ github.event.issue.user.login }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
+          IS_APPROVED: ${{ github.event.action == 'labeled' && github.event.label.name == 'approved' }}
         run: python .github/scripts/add_sprite.py
 
-      - name: Commit and Push
+      - name: Commit and Push on Publish
         if: steps.process.outcome == 'success'
         run: |
-          git config --global user.name "SpriteBot"
-          git config --global user.email "bot@github.com"
-          git add images/ sprites.json
-          git commit -m "Add sprite from Issue #${{ github.event.issue.number }}"
-          git push
+          STATUS=$(cat bot_status.txt 2>/dev/null || echo "")
+          if [ "$STATUS" = "PUBLISHED" ]; then
+            git config --global user.name "SpriteBot"
+            git config --global user.email "bot@github.com"
+            git add images/ sprites.json deleted_hashes.json
+            git diff --cached --quiet || (git commit -m "Add sprite from Issue #${{ github.event.issue.number }}" && git push)
+          fi
 
-      - name: Close Issue on Success
+      - name: Close Issue on Publish
         if: steps.process.outcome == 'success'
         run: |
-          MSG=$(cat bot_message.txt 2>/dev/null || echo "Sprite published!")
-          gh issue close ${{ github.event.issue.number }} --comment "$MSG"
+          STATUS=$(cat bot_status.txt 2>/dev/null || echo "")
+          MSG=$(cat bot_message.txt 2>/dev/null || echo "Sprite processed.")
+          if [ "$STATUS" = "PUBLISHED" ]; then
+            gh issue close ${{ github.event.issue.number }} --comment "$MSG"
+          else
+            gh issue comment ${{ github.event.issue.number }} --body "$MSG"
+          fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Reject and Close on Failure
         if: steps.process.outcome == 'failure'
         run: |
-          MSG=$(cat bot_message.txt 2>/dev/null || echo "Failed to process sprite. Make sure it is a valid PNG (max 63x126, max 500 KB).")
+          MSG=$(cat bot_message.txt 2>/dev/null || echo "Failed to process sprite.")
           gh issue close ${{ github.event.issue.number }} --comment "$MSG"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   update_or_delete:
-    if: github.event_name == 'issues' && (contains(github.event.issue.labels.*.name, 'sprite-update') || startsWith(github.event.issue.title, '[Update/Delete]:'))
+    if: github.event_name == 'issues' && github.event.action == 'opened' && (contains(github.event.issue.labels.*.name, 'sprite-update') || startsWith(github.event.issue.title, '[Update/Delete]:'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -142,7 +154,7 @@ jobs:
         run: |
           git config --global user.name "SpriteBot"
           git config --global user.email "bot@github.com"
-          git add -A images/ sprites.json
+          git add -A images/ sprites.json deleted_hashes.json
           git diff --cached --quiet || (git commit -m "Update/delete sprite from Issue #${{ github.event.issue.number }}" && git push)
 
       - name: Close Issue on Success

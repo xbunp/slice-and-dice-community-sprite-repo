@@ -17,9 +17,11 @@ if not raw_payload:
 
 payload = json.loads(raw_payload)
 name = str(payload.get("name", "")).strip()
-author = str(payload.get("author", "Community")).strip() or "Community"
+uploader = str(payload.get("uploader", "Community")).strip() or "Community"
+artist = str(payload.get("artist", "")).strip() or uploader
 tags = payload.get("tags", [])
 size = payload.get("size")
+keywords = payload.get("keywords", [])
 image_b64 = payload.get("imageBase64", "")
 
 if not name or not tags or not image_b64:
@@ -54,6 +56,18 @@ if width < 1 or height < 1 or width > 63 or height > 126:
 rgba = img.convert("RGBA")
 raw_pixels = rgba.tobytes()
 pixel_hash = hashlib.sha256(raw_pixels).hexdigest()
+
+# Block previously deleted images from auto-uploading via web
+deleted_path = "deleted_hashes.json"
+if os.path.exists(deleted_path):
+    with open(deleted_path, "r", encoding="utf-8") as f:
+        try:
+            deleted_list = json.load(f)
+        except json.JSONDecodeError:
+            deleted_list = []
+    if any(d.get("hash") == pixel_hash for d in deleted_list):
+        print("Skipped: matches a previously deleted sprite (requires GitHub Issue + owner approval).")
+        sys.exit(0)
 
 json_path = "sprites.json"
 sprites = []
@@ -96,13 +110,16 @@ save_path = f"images/{sprite_id}.png"
 rgba.save(save_path, "PNG", optimize=True)
 
 monster_size = size.lower() if (isinstance(size, str) and "monster" in tags) else None
+clean_keywords = [str(k).strip() for k in (keywords or []) if str(k).strip()][:15]
 
 new_entry = {
     "id": sprite_id,
     "name": name,
+    "artist": artist,
+    "uploader": uploader,
     "tags": [str(t).lower() for t in tags],
     "size": monster_size,
-    "author": author,
+    "keywords": clean_keywords,
     "file": save_path,
     "width": width,
     "height": height,
@@ -117,4 +134,4 @@ sprites.append(new_entry)
 with open(json_path, "w", encoding="utf-8") as f:
     json.dump(sprites, f, indent=2)
 
-print(f"Published web sprite '{name}' ({sprite_id}) by {author}!")
+print(f"Published web sprite '{name}' ({sprite_id}) artist='{artist}' uploader='{uploader}'!")

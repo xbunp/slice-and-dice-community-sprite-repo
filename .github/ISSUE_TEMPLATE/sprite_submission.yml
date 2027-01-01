@@ -11,6 +11,13 @@ body:
     validations:
       required: true
 
+  - type: input
+    id: artist
+    attributes:
+      label: Artist Name (if different from you)
+      description: Leave blank if you drew this yourself. If uploading on behalf of another artist (with permission), enter their name here.
+      placeholder: "e.g., A3um"
+
   - type: dropdown
     id: tags
     attributes:
@@ -40,6 +47,13 @@ body:
         - big
         - huge
 
+  - type: input
+    id: keywords
+    attributes:
+      label: Search Keywords / Custom Tags (optional)
+      description: Comma-separated keywords to help users find this sprite in search.
+      placeholder: "e.g., TV, Television, Channel, CRT"
+
   - type: textarea
     id: image
     attributes:
@@ -47,3 +61,12 @@ body:
       description: Drag and drop your PNG file into this box.
     validations:
       required: true
+
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights & Free-Use Confirmation
+      description: Required before submitting.
+      options:
+        - label: I confirm I am the artist/rights holder OR have the artist's permission to upload this sprite, and I understand that uploaded sprites are made freely available for anyone to use in Slice & Dice mods.
+          required: true
