@@ -421,5 +421,26 @@
     "compression": 0,
     "code": "2e4000WP7OA0oa0ffMjM6gwjwg4Mw0MhM0wM3g2x2g3w1w1w1w3j1j3wixiw3MhM1MhM4x3x6MwhwMff",
     "hash": "d0f5431ddd94e7272324e3c49dfd78eef033be5b79479dd6aeccec38a3b1afe1"
+  },
+  {
+    "id": "candle_5c83dc",
+    "name": "Candle",
+    "artist": "xbunp",
+    "uploader": "xbunp",
+    "tags": [
+      "hero"
+    ],
+    "size": null,
+    "keywords": [
+      "rite",
+      "ritual"
+    ],
+    "file": "images/candle_5c83dc.png",
+    "width": 16,
+    "height": 27,
+    "colors": 9,
+    "compression": 0,
+    "code": "3323082bg43ig692g9000H77ra0Nm6JD2=QjW10W00X10C4K5J6I7HQE86w58C87w6C7ow68A86q7A6pkp6A5tolo6A5pmp5A85smos48B6slo5D85t58E968Ee5eBci6b28h4d9d4b18ckf48eh83clh7cgkg834gkdjgkh435ckglglbb3c4chlge8b3egcgk78c434dh8i4809c4gc8i48",
+    "hash": "5c83dceb02e654a091fb79b0d037e4492d520ba166088d7d79ebde6422d3399a"
   }
 ]
