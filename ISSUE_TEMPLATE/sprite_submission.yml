@@ -1,0 +1,35 @@
+name: Submit a Sprite
+description: Upload a PNG sprite (max 64x64px) for the community use.
+title: "[Sprite]: "
+labels: ["sprite-submission"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Sprite Name
+      placeholder: "e.g., Wolf, Ace, Dead Crow"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tags
+    attributes:
+      label: Tags
+      description: Select one or more tags that fit your sprite.
+      multiple: true
+      options:
+        - hero
+        - monster
+        - item
+        - spell
+	- doc
+    validations:
+      required: true
+
+  - type: textarea
+    id: image
+    attributes:
+      label: Upload PNG (64x64 max)
+      description: Drag and drop your PNG file into this box.
+    validations:
+      required: true

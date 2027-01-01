@@ -1,0 +1,53 @@
+name: Process Sprite Submission
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  add-sprite:
+    if: contains(github.event.issue.labels.*.name, 'sprite-submission') || startsWith(github.event.issue.title, '[Sprite]:')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pillow requests
+
+      - name: Run Sprite Processor
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: python .github/scripts/add_sprite.py
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name "SpriteBot"
+          git config --global user.email "bot@github.com"
+          git add images/ sprites.json
+          git commit -m "Add sprite from Issue #${{ github.event.issue.number }}"
+          git push
+
+      - name: Close Issue on Success
+        run: |
+          gh issue close ${{ github.event.issue.number }} --comment "Sprite validated and added to sprites.json!"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Comment on Failure
+        if: failure()
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --body "Failed to process this sprite. Make sure it is a PNG file and no larger than 64x64 pixels."
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
