@@ -41,5 +41,21 @@
     "compression": 0,
     "code": "362e082r0c2uko2y812z8c3Doc02lc411000f55ka9VJwCmdJvnhbmqhx435YVJBBBUy91sw4sXe0909esws8tU80Ytbsws7ec90bs80s9ws509czee2y8wswe09r38Ns8szr8eT8sd8d18Sw4zeT28wcTOwz1yaRwzy96cQwc19r7cN8w490okrkc6d1c0w52gockgkIdur0s6ypcidugrk72ckchkpkh0wE71ulgohokh0EUruljph0EUBcpujDEVBcuuhkc2EWAdokcjk0EX4AclcohDgX5AclchDwW",
     "hash": "066f9fd58621d929ae5113a1a1c90403d073c2e753208cdbb8b22d032ca02d1b"
+  },
+  {
+    "id": "television_c6d079",
+    "name": "Television",
+    "tags": [
+      "hero"
+    ],
+    "size": null,
+    "author": "xbunp",
+    "file": "images/television_c6d079.png",
+    "width": 24,
+    "height": 31,
+    "colors": 11,
+    "compression": 0,
+    "code": "352z402Hso2Rcw2SH42Wg42ob000ecbmDuyMBpka435JD2DobqrqOQPyl90xTIwcAwT3wART3484TI4ROxM4dMwARL4wAwK4wcA4M4wAEIE8R5N4cAE1E8R5P4y4wR5P7w4x6Wh6kIX5WjgUk04jytrpEWg604goCdrpGnkzWsArov7Whkz4gsc4gZfRksgkzWsc4febRnz4gSA=9c8kgskz5SAYeBc8ksgkz4gSAdBcYc84mz5SA=9c84k4kz5SA%c8d8kElz5SAc8c8dC8R4k4kz5SA8cCdaRkElz5SA=ew4k4kz5SffcagkElz4gH5ah5h5k4lgzWH7t4BouEg704gHvpyvEh60WsrrqsF6m04hoviVn1",
+    "hash": "c6d079748c4dd630ed2158edd681097bc820c40f87f2989646b38e5fdad65251"
   }
 ]
