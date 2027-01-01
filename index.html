@@ -4,6 +4,7 @@
 		<meta charset="UTF-8">
 			<meta name="viewport" content="width=device-width, initial-scale=1.0">
 				<title>Slice & Dice Community Sprite Gallery</title>
+				<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async="" defer=""></script>
 				<style>
 					:root {
 					--bg: #111217;
@@ -81,14 +82,22 @@
 					transition: background 0.15s, border-color 0.15s;
 					}
 
-					.btn:hover { background: #2c3040; }
+					.btn:hover:not(:disabled) { background: #2c3040; }
+					.btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 					.btn-primary {
 					background: var(--green);
 					border-color: var(--green);
 					color: #081c15;
 					}
-					.btn-primary:hover { background: #4ade80; }
+					.btn-primary:hover:not(:disabled) { background: #4ade80; }
+
+					.btn-accent {
+					background: var(--accent);
+					border-color: var(--accent);
+					color: #fff;
+					}
+					.btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
 
 					.controls-wrap {
 					position: sticky;
@@ -473,6 +482,23 @@
 					color: var(--text);
 					}
 
+					.check-grid {
+					display: flex;
+					flex-wrap: wrap;
+					gap: 10px;
+					}
+					.check-item {
+					display: inline-flex;
+					align-items: center;
+					gap: 6px;
+					background: var(--surface-2);
+					border: 1px solid var(--border);
+					padding: 5px 10px;
+					border-radius: 6px;
+					font-size: 0.84rem;
+					cursor: pointer;
+					}
+
 					.info-box {
 					background: #141620;
 					border: 1px solid var(--border);
@@ -526,6 +552,7 @@
 				</div>
 				<div class="header-actions">
 					<button class="btn btn-primary" onclick="openUploadModal()">+ Upload Sprite</button>
+					<button class="btn btn-accent" onclick="openConverterModal()">PNG to String</button>
 					<a id="direct-issue-link" class="btn" target="_blank" rel="noopener">Submit via GitHub Issues</a>
 				</div>
 			</div>
@@ -663,24 +690,89 @@
 			</div>
 		</div>
 
-		<!-- Upload Helper Modal -->
-		<div id="upload-modal" class="modal-backdrop" onclick="if(event.target===this) closeUploadModal()">
+		<!-- Standalone PNG-to-String Converter Modal -->
+		<div id="converter-modal" class="modal-backdrop" onclick="if(event.target===this) closeConverterModal()">
 			<div class="modal">
 				<div class="modal-header">
-					<h2>Upload Community Sprite</h2>
-					<button class="modal-close" onclick="closeUploadModal()">&times;</button>
+					<h2>PNG to Slice &amp; Dice String Converter</h2>
+					<button class="modal-close" onclick="closeConverterModal()">&times;</button>
 				</div>
 
 				<div class="info-box">
-					Preview and check your PNG here first. When you click <strong>Continue to GitHub</strong>, it opens the submission form with your sprite name filled in—just select your <strong>Tags</strong>, drag &amp; drop your PNG, and click <strong>Create</strong>!
+					Convert any local PNG into a Slice &amp; Dice mod string right in your browser without uploading it to the gallery.
 				</div>
 
 				<div class="field-group">
-					<label>1. Preview &amp; Validate PNG (optional, max 63x126px)</label>
-					<div id="upload-dropzone" class="dropzone" onclick="document.getElementById('upload-file-input').click()">
-						Click or drag &amp; drop a PNG here to check dimensions &amp; colors
+					<div id="conv-dropzone" class="dropzone" onclick="document.getElementById('conv-file-input').click()">
+						Click or drag &amp; drop a PNG here (max 63x126px)
 					</div>
-					<input type="file" id="upload-file-input" accept="image/png" style="display:none" onchange="handleUploadPreview(this.files[0])">
+					<input type="file" id="conv-file-input" accept="image/png" style="display:none" onchange="handleConvFile(this.files[0])">
+      </div>
+
+				<div id="conv-result-area" style="display:none; flex-direction:column; gap:1rem;">
+					<div class="inspect-preview">
+						<div class="inspect-stage">
+							<img id="conv-img" src="" alt="">
+          </div>
+						<div style="flex:1; min-width:200px; display:flex; flex-direction:column; gap:8px;">
+							<div id="conv-status" class="info-box"></div>
+							<div class="field-group">
+								<label for="conv-compression">Compression Level:</label>
+								<select id="conv-compression" class="select-control" onchange="runConvEncode()">
+									<option value="0">None (0 - Lossless)</option>
+									<option value="1">Mild (1)</option>
+									<option value="2">Some (2)</option>
+									<option value="4">Moderate (4)</option>
+									<option value="6">Extreme (6)</option>
+									<option value="8">Hyper (8)</option>
+									<option value="10">Giga (10)</option>
+									<option value="15">Insane (15)</option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<div class="field-group">
+						<label>Raw String</label>
+						<div class="copy-row">
+							<input type="text" id="conv-raw" class="code-input" readonly="" onclick="this.select()">
+								<button class="btn-copy" onclick="copyFromInput('conv-raw', this)">Copy</button>
+							</div>
+					</div>
+
+					<div class="field-group">
+						<label>Statue / Image Format</label>
+						<div class="copy-row">
+							<input type="text" id="conv-statue" class="code-input" readonly="" onclick="this.select()">
+								<button class="btn-copy" onclick="copyFromInput('conv-statue', this)">Copy</button>
+							</div>
+					</div>
+
+					<div class="field-group">
+						<label>Phase Icon Format</label>
+						<div class="copy-row">
+							<input type="text" id="conv-phase" class="code-input" readonly="" onclick="this.select()">
+								<button class="btn-copy" onclick="copyFromInput('conv-phase', this)">Copy</button>
+							</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Direct Upload Modal (Cloudflare Worker) -->
+		<div id="upload-modal" class="modal-backdrop" onclick="if(event.target===this) closeUploadModal()">
+			<div class="modal">
+				<div class="modal-header">
+					<h2>Upload Sprite to Gallery</h2>
+					<button class="modal-close" onclick="closeUploadModal()">&times;</button>
+				</div>
+
+				<div class="field-group">
+					<label>1. PNG File * (max 63x126px)</label>
+					<div id="upload-dropzone" class="dropzone" onclick="document.getElementById('upload-file-input').click()">
+						Click or drag &amp; drop your PNG here
+					</div>
+					<input type="file" id="upload-file-input" accept="image/png" style="display:none" onchange="handleUploadFile(this.files[0])">
 						<div id="upload-preview-box" style="display:none; align-items:center; gap:12px; margin-top:6px;">
 							<div class="inspect-stage" style="width:80px; height:80px;">
 								<img id="upload-preview-img" src="" alt="" style="transform:scale(1.5); max-width:64px; max-height:64px;">
@@ -691,12 +783,59 @@
 
 				<div class="field-group">
 					<label for="upload-name">2. Sprite Name *</label>
-					<input type="text" id="upload-name" class="search-input" placeholder="e.g., Wolf, Ace, Dead Crow">
+					<input type="text" id="upload-name" class="search-input" maxlength="50" placeholder="e.g., Wolf, Ace, Dead Crow">
       </div>
 
-				<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:6px;">
-					<a id="upload-blank-link" class="link-btn" target="_blank" rel="noopener">Or open blank GitHub form &rarr;</a>
-					<button class="btn btn-primary" onclick="launchPrefilledIssue()">Continue to GitHub &amp; Drop PNG &rarr;</button>
+				<div class="field-group">
+					<label for="upload-author">3. Creator / Author Name (optional)</label>
+					<input type="text" id="upload-author" class="search-input" maxlength="40" placeholder="Your handle (defaults to Community)">
+      </div>
+
+				<div class="field-group">
+					<label>4. Content Tags *</label>
+					<div class="check-grid" id="upload-tags">
+						<label class="check-item">
+							<input type="checkbox" value="hero" onchange="toggleUploadMonsterSize()"> hero
+						</label>
+						<label class="check-item">
+							<input type="checkbox" value="monster" onchange="toggleUploadMonsterSize()"> monster
+						</label>
+						<label class="check-item">
+							<input type="checkbox" value="item" onchange="toggleUploadMonsterSize()"> item
+						</label>
+						<label class="check-item">
+							<input type="checkbox" value="spell" onchange="toggleUploadMonsterSize()"> spell
+						</label>
+						<label class="check-item">
+							<input type="checkbox" value="phase" onchange="toggleUploadMonsterSize()"> phase
+						</label>
+						<label class="check-item">
+							<input type="checkbox" value="other" onchange="toggleUploadMonsterSize()"> other
+						</label>
+					</div>
+				</div>
+
+				<div id="upload-size-group" class="field-group" style="display:none;">
+					<label for="upload-size">Monster Size</label>
+					<select id="upload-size" class="select-control">
+						<option value="n/a">n/a</option>
+						<option value="tiny">tiny</option>
+						<option value="hero-sized">hero-sized</option>
+						<option value="big">big</option>
+						<option value="huge">huge</option>
+					</select>
+				</div>
+
+				<div class="field-group">
+					<label>5. Spam Check</label>
+					<div id="turnstile-container"></div>
+				</div>
+
+				<div id="upload-submit-status" class="info-box" style="display:none;"></div>
+
+				<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:4px;">
+					<a id="upload-issue-fallback" class="link-btn" target="_blank" rel="noopener">Prefer GitHub Issues? Submit there &rarr;</a>
+					<button id="upload-submit-btn" class="btn btn-primary" onclick="submitWebUpload()">Upload Sprite</button>
 				</div>
 			</div>
 		</div>
@@ -704,6 +843,8 @@
 		<script src="js/encoder.js"></script>
 		<script>
 			const GITHUB_REPO = 'xbunp/slice-and-dice-community-sprite-repo';
+			const WORKER_URL = 'https://slice-and-dice-sprite-uploader.xxbunp.workers.dev';
+			const TURNSTILE_SITE_KEY = '0x4AAAAAAHM3NsBuI8SmrxNa';
 
 			let allSprites = [];
 			let activeCategory = 'all';
@@ -712,9 +853,14 @@
 			let previewBgClass = 'bg-dark';
 			let inspectedSprite = null;
 
+			let uploadPngBase64 = null;
+			let uploadValid = false;
+			let turnstileToken = '';
+			let turnstileWidgetId = null;
+
 			document.getElementById('direct-issue-link').href =
 			`https://github.com/${GITHUB_REPO}/issues/new?template=sprite_submission.yml`;
-			document.getElementById('upload-blank-link').href =
+			document.getElementById('upload-issue-fallback').href =
 			`https://github.com/${GITHUB_REPO}/issues/new?template=sprite_submission.yml`;
 
 			function normalizeSprite(raw, index) {
@@ -1085,6 +1231,7 @@
 			copyText(inputEl.value, btn, inputEl);
 			}
 
+			/* Inspect Modal */
 			function openInspectModal(sprite) {
 			inspectedSprite = sprite;
 			document.getElementById('inspect-title').textContent = sprite.name;
@@ -1174,32 +1321,105 @@
 			inspectedSprite = null;
 			}
 
+			/* Standalone Converter Modal */
+			function openConverterModal() {
+			document.getElementById('converter-modal').classList.add('open');
+			}
+
+			function closeConverterModal() {
+			document.getElementById('converter-modal').classList.remove('open');
+			}
+
+			const convDrop = document.getElementById('conv-dropzone');
+			convDrop.addEventListener('dragover', e => { e.preventDefault(); convDrop.classList.add('dragover'); });
+			convDrop.addEventListener('dragleave', () => convDrop.classList.remove('dragover'));
+			convDrop.addEventListener('drop', e => {
+			e.preventDefault();
+			convDrop.classList.remove('dragover');
+			if (e.dataTransfer.files[0]) handleConvFile(e.dataTransfer.files[0]);
+			});
+
+			function handleConvFile(file) {
+			if (!file) return;
+			const area = document.getElementById('conv-result-area');
+			const status = document.getElementById('conv-status');
+			const img = document.getElementById('conv-img');
+			area.style.display = 'flex';
+
+			if (file.type !== 'image/png') {
+			status.className = 'info-box error';
+			status.textContent = 'File must be a PNG.';
+			return;
+			}
+			const reader = new FileReader();
+			reader.onload = () => {
+			img.onload = () => runConvEncode();
+			img.src = reader.result;
+			};
+			reader.readAsDataURL(file);
+			}
+
+			function runConvEncode() {
+			const img = document.getElementById('conv-img');
+			const status = document.getElementById('conv-status');
+			if (!img.naturalWidth) return;
+			const comp = Number(document.getElementById('conv-compression').value);
+			const res = encodeImageElement(img, comp);
+			if (!res.ok) {
+			status.className = 'info-box error';
+			status.textContent = `${img.naturalWidth}x${img.naturalHeight}px — ${res.error}`;
+			document.getElementById('conv-raw').value = '';
+			document.getElementById('conv-statue').value = '';
+			document.getElementById('conv-phase').value = '';
+			} else {
+			status.className = 'info-box ok';
+			status.textContent = `${img.naturalWidth}x${img.naturalHeight}px · ${res.paletteSize} colors · ${res.code.length} chars`;
+			document.getElementById('conv-raw').value = res.code;
+			document.getElementById('conv-statue').value = `statue.img.${res.code}`;
+			document.getElementById('conv-phase').value = `ph.4[${res.code}]`;
+			}
+			}
+
+			/* Web Upload Modal (Cloudflare Worker + Turnstile) */
 			function openUploadModal() {
 			document.getElementById('upload-modal').classList.add('open');
+			if (turnstileWidgetId === null && window.turnstile) {
+			turnstileWidgetId = window.turnstile.render('#turnstile-container', {
+			sitekey: TURNSTILE_SITE_KEY,
+			theme: 'dark',
+			callback: token => { turnstileToken = token; },
+			'expired-callback': () => { turnstileToken = ''; },
+			'error-callback': () => { turnstileToken = ''; }
+			});
+			}
 			}
 
 			function closeUploadModal() {
 			document.getElementById('upload-modal').classList.remove('open');
 			}
 
-			const dropzone = document.getElementById('upload-dropzone');
-			dropzone.addEventListener('dragover', e => {
+			function toggleUploadMonsterSize() {
+			const checked = Array.from(document.querySelectorAll('#upload-tags input:checked')).map(i => i.value);
+			document.getElementById('upload-size-group').style.display = checked.includes('monster') ? 'flex' : 'none';
+			}
+
+			const uploadDrop = document.getElementById('upload-dropzone');
+			uploadDrop.addEventListener('dragover', e => { e.preventDefault(); uploadDrop.classList.add('dragover'); });
+			uploadDrop.addEventListener('dragleave', () => uploadDrop.classList.remove('dragover'));
+			uploadDrop.addEventListener('drop', e => {
 			e.preventDefault();
-			dropzone.classList.add('dragover');
-			});
-			dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-			dropzone.addEventListener('drop', e => {
-			e.preventDefault();
-			dropzone.classList.remove('dragover');
-			if (e.dataTransfer.files[0]) handleUploadPreview(e.dataTransfer.files[0]);
+			uploadDrop.classList.remove('dragover');
+			if (e.dataTransfer.files[0]) handleUploadFile(e.dataTransfer.files[0]);
 			});
 
-			function handleUploadPreview(file) {
+			function handleUploadFile(file) {
 			if (!file) return;
 			const box = document.getElementById('upload-preview-box');
 			const info = document.getElementById('upload-preview-info');
 			const previewImg = document.getElementById('upload-preview-img');
 			box.style.display = 'flex';
+			uploadPngBase64 = null;
+			uploadValid = false;
 
 			if (file.type !== 'image/png') {
 			info.className = 'info-box error';
@@ -1212,19 +1432,47 @@
 			previewImg.onload = () => {
 			const w = previewImg.naturalWidth;
 			const h = previewImg.naturalHeight;
-			if (w > 63 || h > 126) {
+			if (w < 1 || w > 63 || h < 1 || h > 126) {
+            info.className = 'info-box error';
+            info.textContent = `Too large: ${w}x${h}px. Max is 63px wide x 126px tall.`;
+            return;
+          }
+
+          // Re-export clean stripped PNG via canvas so payload stays compact
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(previewImg, 0, 0);
+          const cleanDataUrl = canvas.toDataURL('image/png');
+          const b64 = cleanDataUrl.split(',')[1];
+          if (b64.length > 52000) {
+            info.className = 'info-box error';
+            info.textContent = 'Encoded PNG is too large (>38 KB). Try simplifying or using GitHub Issues.';
+            return;
+          }
+
+          const enc = encodeWithAutoFallback(previewImg);
+          if (!enc.ok) {
+            info.className = 'info-box error';
+            info.textContent = enc.error;
+            return;
+          }
+
+          // Client-side duplicate check against loaded gallery
+          const dup = allSprites.find(s => s.code && s.code === enc.code);
+			if (dup) {
 			info.className = 'info-box error';
-			info.textContent = `Too large: ${w}x${h}px. Slice & Dice limit is 63px wide x 126px tall.`;
+			info.textContent = `Duplicate detected! This exact sprite is already in the gallery as "${dup.name}" (#${dup.id}).`;
 			return;
 			}
-			const res = encodeImageElement(previewImg, 0);
-			if (res.ok) {
+
+			uploadPngBase64 = b64;
+			uploadValid = true;
 			info.className = 'info-box ok';
-			info.textContent = `Ready! ${w}x${h}px · ${res.paletteSize} colors · Lossless string: ${res.code.length} chars.`;
-			} else {
-			info.className = 'info-box ok';
-			info.textContent = `Valid PNG (${w}x${h}px). Note: >63 colors at lossless—bot will auto-apply mild compression on upload.`;
-			}
+			info.textContent = `Ready to upload! ${w}x${h}px · ${enc.paletteSize} colors · ${enc.code.length} chars.`;
+
 			const nameInput = document.getElementById('upload-name');
 			if (!nameInput.value.trim()) {
 			nameInput.value = file.name.replace(/\.png$/i, '').replace(/[_-]+/g, ' ');
@@ -1235,20 +1483,83 @@
 			reader.readAsDataURL(file);
 			}
 
-			function launchPrefilledIssue() {
-			const name = document.getElementById('upload-name').value.trim();
-			if (!name) {
-			alert('Please enter a Sprite Name first.');
+			async function submitWebUpload() {
+			const statusBox = document.getElementById('upload-submit-status');
+			const btn = document.getElementById('upload-submit-btn');
+
+			const showStatus = (msg, isError) => {
+			statusBox.style.display = 'block';
+			statusBox.className = isError ? 'info-box error' : 'info-box ok';
+			statusBox.textContent = msg;
+			};
+
+			if (!uploadValid || !uploadPngBase64) {
+			showStatus('Please choose a valid PNG (max 63x126px) first.', true);
 			return;
 			}
 
-			const params = new URLSearchParams({
-			template: 'sprite_submission.yml',
-			title: `[Sprite]: ${name}`,
-			name: name
-			});
+			const name = document.getElementById('upload-name').value.trim();
+			if (!name) {
+			showStatus('Please enter a Sprite Name.', true);
+			return;
+			}
 
-			window.open(`https://github.com/${GITHUB_REPO}/issues/new?${params.toString()}`, '_blank', 'noopener');
+			const author = document.getElementById('upload-author').value.trim() || 'Community';
+			const tags = Array.from(document.querySelectorAll('#upload-tags input:checked')).map(i => i.value);
+			if (tags.length === 0) {
+			showStatus('Please select at least one Content Tag.', true);
+			return;
+			}
+
+			const sizeVal = document.getElementById('upload-size').value;
+			const size = (tags.includes('monster') && sizeVal !== 'n/a') ? sizeVal : null;
+
+			if (!turnstileToken) {
+			showStatus('Please complete the Spam Check box above.', true);
+			return;
+			}
+
+			btn.disabled = true;
+			btn.textContent = 'Uploading...';
+			showStatus('Sending sprite to server...', false);
+
+			try {
+			const res = await fetch(WORKER_URL, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+			name,
+			author,
+			tags,
+			size,
+			imageBase64: uploadPngBase64,
+			turnstileToken
+			})
+			});
+			const data = await res.json();
+
+			if (!res.ok || !data.ok) {
+			showStatus(data.error || 'Upload failed.', true);
+			} else {
+			showStatus(data.message || 'Uploaded! Refresh in ~45 seconds to see it in the gallery.', false);
+			document.getElementById('upload-name').value = '';
+			document.getElementById('upload-file-input').value = '';
+			document.getElementById('upload-preview-box').style.display = 'none';
+			document.querySelectorAll('#upload-tags input').forEach(cb => { cb.checked = false; });
+			toggleUploadMonsterSize();
+			uploadPngBase64 = null;
+			uploadValid = false;
+			}
+			} catch (err) {
+			showStatus('Network error contacting upload worker. Try again or use GitHub Issues.', true);
+			} finally {
+			btn.disabled = false;
+			btn.textContent = 'Upload Sprite';
+			if (window.turnstile && turnstileWidgetId !== null) {
+			window.turnstile.reset(turnstileWidgetId);
+			turnstileToken = '';
+			}
+			}
 			}
 
 			loadSprites();
