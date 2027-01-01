@@ -462,5 +462,25 @@
     "compression": 0,
     "code": "2k40006qtaCIhLR1hSxO5hwPAMw5xhNj0gxg4xhNwi0gy4x1Nwi1y4x1Oi1y3gwg1wNyixg2i1wOxiy2h3wNh2y2h3wNwg2gx1h0kOg3xg0h0kOg3y0i4wNyhy0i4wOxixj4gwN4zh4hN4gzg4hN4gzg4hN4gx",
     "hash": "595bc05c446a923bfab01204c44ec04e5ad0359fdb00704caa44a989d7b0d387"
+  },
+  {
+    "id": "fancy_ladder_beeec3",
+    "name": "Fancy Ladder",
+    "artist": "xbunp",
+    "uploader": "xbunp",
+    "tags": [
+      "hero"
+    ],
+    "size": null,
+    "keywords": [
+      "permaboost"
+    ],
+    "file": "images/fancy_ladder_beeec3.png",
+    "width": 20,
+    "height": 18,
+    "colors": 7,
+    "compression": 0,
+    "code": "342dgp5ei293d5f90cq85cM4Nx42k70006qtGhRYp=XVxVEnznj1NCFy5NEzIwE5bhb0b4h9pga08i4h1pga1i4h1qa1i38g81diah82a1gqhae92eg828h1f3h80f3i0a4di9i0a4gqhahb48d4j949p48hFcMHcMF",
+    "hash": "beeec328c39049d8ca94908a0143f2fc74597feabd25526f1ffbb43537807191"
   }
 ]
