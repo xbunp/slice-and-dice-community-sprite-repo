@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "name": "Sloth",
+    "tags": [
+      "hero"
+    ],
+    "author": "xbunp",
+    "file": "images/sloth_1.png",
+    "width": 19,
+    "height": 22
+  }
+]
