@@ -275,7 +275,8 @@
 					}
 
 					.sprite-stage {
-					height: 112px;
+					height: 136px;
+					padding: 8px;
 					border-radius: 8px;
 					display: flex;
 					align-items: center;
@@ -285,9 +286,12 @@
 					position: relative;
 					overflow: hidden;
 					}
-					.sprite-stage.bg-dark { background: #121318; }
-					.sprite-stage.bg-light { background: #e5e7eb; }
-					.sprite-stage.bg-checker {
+					.sprite-stage.bg-dark,
+					.inspect-stage.bg-dark { background: #121318; }
+					.sprite-stage.bg-light,
+					.inspect-stage.bg-light { background: #e5e7eb; }
+					.sprite-stage.bg-checker,
+					.inspect-stage.bg-checker {
 					background-color: #20222b;
 					background-image:
 					linear-gradient(45deg, #2b2e3b 25%, transparent 25%),
@@ -298,14 +302,13 @@
 					background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 					}
 
-					.sprite-stage img {
+					.sprite-stage img,
+					.inspect-stage img {
 					image-rendering: pixelated;
 					image-rendering: crisp-edges;
-					max-width: 96px;
-					max-height: 96px;
-					width: auto;
-					height: auto;
-					transform: scale(2);
+					max-width: 100%;
+					max-height: 100%;
+					object-fit: contain;
 					}
 
 					.tag-list {
@@ -574,23 +577,19 @@
 					flex-wrap: wrap;
 					}
 					.inspect-stage {
-					width: 128px;
-					height: 128px;
+					width: 156px;
+					height: 156px;
+					padding: 8px;
 					border-radius: 8px;
 					border: 1px solid var(--border);
 					display: flex;
 					align-items: center;
 					justify-content: center;
 					background: #121318;
-					}
-					.inspect-stage img {
-					image-rendering: pixelated;
-					max-width: 112px;
-					max-height: 112px;
-					transform: scale(2.5);
+					overflow: hidden;
+					flex-shrink: 0;
 					}
 
-					/* Success Toast Banner */
 					.toast {
 					position: fixed;
 					bottom: 20px;
@@ -755,26 +754,10 @@
 				</div>
 
 				<div class="field-group">
-					<label>Raw String</label>
+					<label>Image String</label>
 					<div class="copy-row">
 						<input type="text" id="inspect-raw" class="code-input" readonly="" onclick="this.select()">
 							<button class="btn-copy" onclick="copyFromInput('inspect-raw', this)">Copy</button>
-						</div>
-				</div>
-
-				<div class="field-group">
-					<label>Statue / Image Format</label>
-					<div class="copy-row">
-						<input type="text" id="inspect-statue" class="code-input" readonly="" onclick="this.select()">
-							<button class="btn-copy" onclick="copyFromInput('inspect-statue', this)">Copy</button>
-						</div>
-				</div>
-
-				<div class="field-group">
-					<label>Phase Icon Format</label>
-					<div class="copy-row">
-						<input type="text" id="inspect-phase" class="code-input" readonly="" onclick="this.select()">
-							<button class="btn-copy" onclick="copyFromInput('inspect-phase', this)">Copy</button>
 						</div>
 				</div>
 			</div>
@@ -864,8 +847,8 @@
 					</div>
 					<input type="file" id="upload-file-input" accept="image/png" style="display:none" onchange="handleUploadFile(this.files[0])">
 						<div id="upload-preview-box" style="display:none; align-items:center; gap:12px; margin-top:6px;">
-							<div class="inspect-stage" style="width:80px; height:80px;">
-								<img id="upload-preview-img" src="" alt="" style="transform:scale(1.5); max-width:64px; max-height:64px;">
+							<div class="inspect-stage" style="width:84px; height:84px;">
+								<img id="upload-preview-img" src="" alt="">
           </div>
 							<div id="upload-preview-info" class="info-box" style="flex:1;"></div>
 						</div>
@@ -971,6 +954,15 @@
 			`https://github.com/${GITHUB_REPO}/issues/new?template=sprite_submission.yml`;
 			document.getElementById('upload-issue-fallback').href =
 			`https://github.com/${GITHUB_REPO}/issues/new?template=sprite_submission.yml`;
+
+			function fitPixelImg(imgEl, maxW, maxH, maxScale) {
+			const w = imgEl.naturalWidth;
+			const h = imgEl.naturalHeight;
+			if (!w || !h) return;
+			const scale = Math.max(1, Math.min(maxScale, Math.floor(Math.min(maxW / w, maxH / h))));
+			imgEl.style.width = (w * scale) + 'px';
+			imgEl.style.height = (h * scale) + 'px';
+			}
 
 			function showToast(msg) {
 			document.getElementById('toast-message').textContent = msg;
@@ -1309,7 +1301,8 @@
 			copyBtn.textContent = 'Copy';
 			copyBtn.onclick = () => copyText(codeInput.value, copyBtn, codeInput);
 
-			const runFallbackEncode = () => {
+			const onImgReady = () => {
+			fitPixelImg(img, 180, 120, 3);
 			if (sprite.code) {
 			codeInput.value = formatString(sprite.code);
 			return;
@@ -1336,15 +1329,13 @@
 			}
 			};
 
-			if (!sprite.code) {
-			img.addEventListener('load', runFallbackEncode);
+			img.addEventListener('load', onImgReady);
 			img.addEventListener('error', () => {
 			if (!sprite.code) codeInput.value = 'Image not found';
 			});
-			}
 			img.src = sprite.file;
-			if (!sprite.code && img.complete && img.naturalWidth > 0) {
-			runFallbackEncode();
+			if (img.complete && img.naturalWidth > 0) {
+			onImgReady();
 			}
 
 			copyRow.appendChild(codeInput);
@@ -1425,6 +1416,8 @@
 
 			const img = document.getElementById('inspect-img');
 			img.onload = null;
+			img.style.width = '';
+			img.style.height = '';
 
 			const dimsText = sprite.width ? `${sprite.width}x${sprite.height}px` : 'Unknown size';
 			const colorsText = sprite.colors ? ` · ${sprite.colors} colors` : '';
@@ -1475,12 +1468,14 @@
 
 			setInspectStrings(sprite.code, sprite.compression || 0, sprite.colors);
 
-			if (!sprite.code) {
-			img.onload = () => reencodeInspected();
-			}
+			img.onload = () => {
+			fitPixelImg(img, 140, 140, 4);
+			if (!sprite.code) reencodeInspected();
+			};
 			img.src = sprite.file;
-			if (!sprite.code && img.complete && img.naturalWidth > 0) {
-			reencodeInspected();
+			if (img.complete && img.naturalWidth > 0) {
+			fitPixelImg(img, 140, 140, 4);
+			if (!sprite.code) reencodeInspected();
 			}
 
 			document.getElementById('inspect-modal').classList.add('open');
@@ -1489,13 +1484,9 @@
 			function setInspectStrings(code, compression, paletteSize) {
 			if (!code) {
 			document.getElementById('inspect-raw').value = '';
-			document.getElementById('inspect-statue').value = '';
-			document.getElementById('inspect-phase').value = '';
 			return;
 			}
 			document.getElementById('inspect-raw').value = code;
-			document.getElementById('inspect-statue').value = `statue.img.${code}`;
-			document.getElementById('inspect-phase').value = `ph.4[${code}]`;
 			document.getElementById('inspect-encode-status').textContent =
 			`Length: ${code.length} chars` + (paletteSize ? ` · Palette: ${paletteSize} colors` : '') + ` · Compression: ${compression}`;
 			}
@@ -1546,6 +1537,8 @@
 			const status = document.getElementById('conv-status');
 			const img = document.getElementById('conv-img');
 			area.style.display = 'flex';
+			img.style.width = '';
+			img.style.height = '';
 
 			if (file.type !== 'image/png') {
 			status.className = 'info-box error';
@@ -1554,7 +1547,10 @@
 			}
 			const reader = new FileReader();
 			reader.onload = () => {
-			img.onload = () => runConvEncode();
+			img.onload = () => {
+			fitPixelImg(img, 140, 140, 4);
+			runConvEncode();
+			};
 			img.src = reader.result;
 			};
 			reader.readAsDataURL(file);
@@ -1623,6 +1619,8 @@
 			const info = document.getElementById('upload-preview-info');
 			const previewImg = document.getElementById('upload-preview-img');
 			box.style.display = 'flex';
+			previewImg.style.width = '';
+			previewImg.style.height = '';
 			uploadPngBase64 = null;
 			uploadValid = false;
 
@@ -1635,6 +1633,7 @@
 			const reader = new FileReader();
 			reader.onload = () => {
 			previewImg.onload = async () => {
+			fitPixelImg(previewImg, 68, 68, 3);
 			const w = previewImg.naturalWidth;
 			const h = previewImg.naturalHeight;
 			if (w < 1 || w > 63 || h < 1 || h > 126) {
