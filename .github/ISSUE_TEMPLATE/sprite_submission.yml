@@ -23,6 +23,7 @@ body:
         - item
         - spell
         - doc
+        - other
     validations:
       required: true
 
