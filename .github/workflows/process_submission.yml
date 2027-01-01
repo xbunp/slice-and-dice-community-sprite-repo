@@ -5,7 +5,7 @@ on:
     types: [opened]
 
 jobs:
-  add-sprite:
+  publish:
     if: contains(github.event.issue.labels.*.name, 'sprite-submission') || startsWith(github.event.issue.title, '[Sprite]:')
     runs-on: ubuntu-latest
     permissions:
@@ -21,10 +21,17 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Install dependencies
         run: pip install pillow requests
 
-      - name: Run Sprite Processor
+      - name: Validate & Encode Sprite
+        id: process
+        continue-on-error: true
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
           AUTHOR: ${{ github.event.issue.user.login }}
@@ -32,6 +39,7 @@ jobs:
         run: python .github/scripts/add_sprite.py
 
       - name: Commit and Push
+        if: steps.process.outcome == 'success'
         run: |
           git config --global user.name "SpriteBot"
           git config --global user.email "bot@github.com"
@@ -40,14 +48,17 @@ jobs:
           git push
 
       - name: Close Issue on Success
+        if: steps.process.outcome == 'success'
         run: |
-          gh issue close ${{ github.event.issue.number }} --comment "Sprite validated and added to sprites.json!"
+          MSG=$(cat bot_message.txt 2>/dev/null || echo "Sprite published!")
+          gh issue close ${{ github.event.issue.number }} --comment "$MSG"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Comment on Failure
-        if: failure()
+      - name: Reject and Close on Failure
+        if: steps.process.outcome == 'failure'
         run: |
-          gh issue comment ${{ github.event.issue.number }} --body "Failed to process this sprite. Make sure it is a PNG file and no larger than 64x64 pixels."
+          MSG=$(cat bot_message.txt 2>/dev/null || echo "Failed to process sprite. Make sure it is a valid PNG (max 63x126, max 500 KB).")
+          gh issue close ${{ github.event.issue.number }} --comment "$MSG"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
