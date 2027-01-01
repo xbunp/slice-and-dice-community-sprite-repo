@@ -442,5 +442,25 @@
     "compression": 0,
     "code": "3323082bg43ig692g9000H77ra0Nm6JD2=QjW10W00X10C4K5J6I7HQE86w58C87w6C7ow68A86q7A6pkp6A5tolo6A5pmp5A85smos48B6slo5D85t58E968Ee5eBci6b28h4d9d4b18ckf48eh83clh7cgkg834gkdjgkh435ckglglbb3c4chlge8b3egcgk78c434dh8i4809c4gc8i48",
     "hash": "5c83dceb02e654a091fb79b0d037e4492d520ba166088d7d79ebde6422d3399a"
+  },
+  {
+    "id": "ladder_595bc0",
+    "name": "Ladder",
+    "artist": "xbunp",
+    "uploader": "xbunp",
+    "tags": [
+      "hero"
+    ],
+    "size": null,
+    "keywords": [
+      "boost"
+    ],
+    "file": "images/ladder_595bc0.png",
+    "width": 20,
+    "height": 18,
+    "colors": 4,
+    "compression": 0,
+    "code": "2k40006qtaCIhLR1hSxO5hwPAMw5xhNj0gxg4xhNwi0gy4x1Nwi1y4x1Oi1y3gwg1wNyixg2i1wOxiy2h3wNh2y2h3wNwg2gx1h0kOg3xg0h0kOg3y0i4wNyhy0i4wOxixj4gwN4zh4hN4gzg4hN4gzg4hN4gx",
+    "hash": "595bc05c446a923bfab01204c44ec04e5ad0359fdb00704caa44a989d7b0d387"
   }
 ]
