@@ -36,7 +36,7 @@ if not name or not tags_raw or not image_section or tags_raw == "_No response_":
 
 tags = [t.strip().lower() for t in tags_raw.split(",") if t.strip()]
 monster_size = None
-if "monster" in tags and size_raw and size_raw.lower() not in ("none", "_no response_"):
+if "monster" in tags and size_raw and size_raw.lower() not in ("n/a", "none", "_no response_"):
     monster_size = size_raw.lower()
 
 img_match = re.search(r'https://[^\s\)\"\'\>]+', image_section)

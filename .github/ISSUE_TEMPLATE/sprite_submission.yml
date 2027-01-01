@@ -34,7 +34,7 @@ body:
       description: Select the monster's size if this is a monster sprite.
       default: 0
       options:
-        - none
+        - n/a
         - tiny
         - hero-sized
         - big

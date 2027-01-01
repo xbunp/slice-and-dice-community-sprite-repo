@@ -49,7 +49,7 @@ body:
       default: 0
       options:
         - keep current
-        - none
+        - remove size
         - tiny
         - hero-sized
         - big

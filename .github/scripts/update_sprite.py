@@ -46,7 +46,6 @@ with open(json_path, "r", encoding="utf-8") as f:
 
 target_idx = None
 for idx, item in enumerate(sprites):
-    # Support matching by id or file name for older entries
     if item.get("id") == sprite_id or item.get("file") == f"images/{sprite_id}.png":
         target_idx = idx
         break
@@ -71,7 +70,6 @@ if action == "delete":
         f.write(f"Sprite `{sprite_id}` (**{target.get('name')}**) has been deleted.")
     sys.exit(0)
 
-# Otherwise: UPDATE
 if new_name:
     target["name"] = new_name
 
@@ -79,7 +77,7 @@ if new_tags_raw:
     target["tags"] = [t.strip().lower() for t in new_tags_raw.split(",") if t.strip()]
 
 if new_size_raw and new_size_raw.lower() != "keep current":
-    if new_size_raw.lower() == "none" or "monster" not in target.get("tags", []):
+    if new_size_raw.lower() in ("remove size", "n/a", "none") or "monster" not in target.get("tags", []):
         target["size"] = None
     else:
         target["size"] = new_size_raw.lower()
