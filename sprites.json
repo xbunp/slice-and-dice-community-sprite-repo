@@ -8,5 +8,22 @@
     "file": "images/sloth_1.png",
     "width": 19,
     "height": 22
+  },
+  {
+    "id": "mycozombie_3",
+    "name": "Mycozombie",
+    "tags": [
+      "hero",
+      "monster"
+    ],
+    "size": "hero-sized",
+    "author": "xbunp",
+    "file": "images/mycozombie_3.png",
+    "width": 21,
+    "height": 22,
+    "colors": 22,
+    "compression": 0,
+    "code": "352v242B822D252F7v2Hag2lm000ohcyl9febh68o7bzuh54F6f88c45mb4v7b8da9atfflh5ljhmmmjkmxumzztLk83A28R08a5d4292dc2K834dc42d2992Il8v2Bd8uguoao8I9a38dHHugaoqk1k929cHuqguhroI98gBgwaqa8HroJ8kgBba9p7p6iI8gk2h8a87oqTjIk2hwg352qD2j1Bawh64d4afie6ei0BHsFdeC6fe6e12ahFcbeFji0B8gs6vc4dYcif2i2lk62Yd56beia43l06DDafi6fe3081sD27i62e27e26J635jemEeGe%iJ26Tiemayae26iKs3mFD3m6Ms3msmDynmiNs7tn2m7iI",
+    "hash": "2ef3ac99969adfda5c38c87b6bc3e255ed4b75f71cedc189a6d0c477c962f94b"
   }
 ]
