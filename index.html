@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Slice & Dice Community Sprites</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #1a1a1e;
+      color: #fff;
+      margin: 0;
+      padding: 2rem;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    .btn-submit {
+      background: #4ade80;
+      color: #000;
+      padding: 10px 16px;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 6px;
+    }
+    .filters {
+      margin-bottom: 2rem;
+      display: flex;
+      gap: 10px;
+    }
+    .filters button {
+      background: #2a2a30;
+      color: #fff;
+      border: 1px solid #444;
+      padding: 8px 14px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .filters button.active {
+      background: #6366f1;
+      border-color: #6366f1;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #26262b;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .card img {
+      width: 64px;
+      height: 64px;
+      image-rendering: pixelated;
+      margin: 15px 0;
+      background: #18181b;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    .tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      background: #3f3f46;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-top: 4px;
+    }
+    .btn-mod {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Slice & Dice Community Gallery</h1>
+    <a href="https://github.com/xbunp/slice-and-dice-community-sprite-repo/issues/new?template=sprite_submission.yml" target="_blank" class="btn-submit">+ Submit Sprite</a>
+  </header>
+
+  <div class="filters">
+    <button class="active" onclick="filterSprites('all', this)">All</button>
+    <button onclick="filterSprites('hero', this)">Heroes</button>
+    <button onclick="filterSprites('monster', this)">Monsters</button>
+    <button onclick="filterSprites('item', this)">Items</button>
+    <button onclick="filterSprites('icon', this)">Icons</button>
+  </div>
+
+  <div class="gallery" id="gallery">Loading sprites...</div>
+
+  <script>
+    let allSprites = [];
+
+    async function loadSprites() {
+      try {
+        const res = await fetch('sprites.json?nocache=' + Date.now());
+        allSprites = await res.json();
+        renderGallery(allSprites);
+      } catch (err) {
+        document.getElementById('gallery').innerHTML = '<p>No sprites uploaded yet.</p>';
+      }
+    }
+
+    function renderGallery(sprites) {
+      const container = document.getElementById('gallery');
+      container.innerHTML = '';
+
+      if (sprites.length === 0) {
+        container.innerHTML = '<p>No sprites uploaded yet.</p>';
+        return;
+      }
+
+      sprites.forEach(sprite => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <strong>${sprite.name}</strong>
+          <span class="tag">${sprite.tag}</span>
+          <img src="${sprite.file}" alt="${sprite.name}">
+          <small>By: ${sprite.author}</small>
+          <button class="btn-mod" onclick="copyModString('${sprite.file}')">Copy Mod String</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function filterSprites(category, btnElement) {
+      document.querySelectorAll('.filters button').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+
+      if (category === 'all') {
+        renderGallery(allSprites);
+      } else {
+        renderGallery(allSprites.filter(s => s.tag.toLowerCase() === category.toLowerCase()));
+      }
+    }
+
+    function copyModString(imagePath) {
+      alert("Encoder coming soon for: " + imagePath);
+    }
+
+    loadSprites();
+  </script>
+</body>
+</html>
