@@ -1,5 +1,5 @@
 name: Submit a Sprite
-description: Upload a PNG sprite (max 64x64px) for the community use.
+description: Upload a PNG sprite (max 63x126px) for Slice & Dice mods.
 title: "[Sprite]: "
 labels: ["sprite-submission"]
 body:
@@ -15,22 +15,35 @@ body:
     id: tags
     attributes:
       label: Tags
-      description: Select one or more tags that fit your sprite.
+      description: Select one or more content types for this sprite.
       multiple: true
       options:
         - hero
         - monster
         - item
         - spell
-        - doc
+        - phase
         - other
     validations:
       required: true
 
+  - type: dropdown
+    id: monster_size
+    attributes:
+      label: Monster Size (if monster)
+      description: Select the monster's size if this is a monster sprite.
+      default: 0
+      options:
+        - none
+        - tiny
+        - hero-sized
+        - big
+        - huge
+
   - type: textarea
     id: image
     attributes:
-      label: Upload PNG (64x64 max)
+      label: Upload PNG (max 63x126)
       description: Drag and drop your PNG file into this box.
     validations:
       required: true

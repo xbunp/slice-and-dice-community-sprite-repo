@@ -62,3 +62,61 @@ jobs:
           gh issue close ${{ github.event.issue.number }} --comment "$MSG"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  update_or_delete:
+    if: contains(github.event.issue.labels.*.name, 'sprite-update') || startsWith(github.event.issue.title, '[Update/Delete]:')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: pip install pillow requests
+
+      - name: Run Update / Delete
+        id: update
+        continue-on-error: true
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: python .github/scripts/update_sprite.py
+
+      - name: Commit and Push
+        if: steps.update.outcome == 'success'
+        run: |
+          git config --global user.name "SpriteBot"
+          git config --global user.email "bot@github.com"
+          git add -A images/ sprites.json
+          git commit -m "Update/delete sprite from Issue #${{ github.event.issue.number }}"
+          git push
+
+      - name: Close Issue on Success
+        if: steps.update.outcome == 'success'
+        run: |
+          MSG=$(cat bot_message.txt 2>/dev/null || echo "Sprite updated!")
+          gh issue close ${{ github.event.issue.number }} --comment "$MSG"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Reject and Close on Failure
+        if: steps.update.outcome == 'failure'
+        run: |
+          MSG=$(cat bot_message.txt 2>/dev/null || echo "Update/delete failed.")
+          gh issue close ${{ github.event.issue.number }} --comment "$MSG"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

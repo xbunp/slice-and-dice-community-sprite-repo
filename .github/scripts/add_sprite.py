@@ -11,7 +11,6 @@ from io import BytesIO
 
 Image.MAX_IMAGE_PIXELS = 10_000_000
 
-check_only = "--check-only" in sys.argv
 issue_body = os.environ.get("ISSUE_BODY", "")
 author = os.environ.get("AUTHOR", "Anonymous")
 issue_number = os.environ.get("ISSUE_NUMBER", "0")
@@ -29,19 +28,22 @@ def extract_section(title, text):
 
 name = extract_section("Sprite Name", issue_body)
 tags_raw = extract_section("Tags", issue_body)
+size_raw = extract_section(r"Monster Size \(if monster\)", issue_body)
 image_section = extract_section(r"Upload PNG \(.*?\)", issue_body)
 
 if not name or not tags_raw or not image_section or tags_raw == "_No response_":
     fail("Missing required fields in the submission form.")
 
 tags = [t.strip().lower() for t in tags_raw.split(",") if t.strip()]
+monster_size = None
+if "monster" in tags and size_raw and size_raw.lower() not in ("none", "_no response_"):
+    monster_size = size_raw.lower()
 
 img_match = re.search(r'https://[^\s\)\"\'\>]+', image_section)
 if not img_match:
     fail("No valid image URL found. Please drag and drop a PNG into the upload box.")
 image_url = img_match.group(0)
 
-# Download with 500KB size cap
 headers = {'User-Agent': 'Mozilla/5.0'}
 response = requests.get(image_url, headers=headers, timeout=15)
 response.raise_for_status()
@@ -61,12 +63,10 @@ width, height = img.size
 if width < 1 or height < 1 or width > 63 or height > 126:
     fail(f"Image dimensions {width}x{height} exceed Slice & Dice limits (max 63px wide x 126px tall).")
 
-# Convert to standard RGBA and compute pixel hash
 rgba = img.convert("RGBA")
 raw_pixels = rgba.tobytes()
 pixel_hash = hashlib.sha256(raw_pixels).hexdigest()
 
-# Load sprites.json & check for duplicate pixels
 json_path = "sprites.json"
 sprites = []
 if os.path.exists(json_path):
@@ -80,7 +80,6 @@ for existing in sprites:
     if existing.get("hash") == pixel_hash:
         fail(f"Duplicate sprite detected! This exact image already exists as **'{existing['name']}'** (`{existing['file']}`).")
 
-# Run Slice & Dice JS encoder via Node
 payload = json.dumps({
     "width": width,
     "height": height,
@@ -102,39 +101,26 @@ if proc.returncode != 0:
         fail(f"Encoder error: {proc.stderr or proc.stdout}")
 
 enc = json.loads(proc.stdout)
-code = enc["code"]
-colors = enc["paletteSize"]
-compression = enc["compression"]
 
-if check_only:
-    comp_note = "lossless" if compression == 0 else f"auto-compressed at level {compression} to fit 63 colors"
-    with open("bot_message.txt", "w", encoding="utf-8") as f:
-        f.write(
-            f"Pre-check passed! **{width}x{height}px**, **{colors} colors** ({comp_note}), no duplicates found.\n\n"
-            f"Waiting for a moderator to add the `approved` label to publish this sprite."
-        )
-    print("Pre-check passed!")
-    sys.exit(0)
-
-# Save sanitized PNG (strips any untrusted metadata chunks)
 os.makedirs("images", exist_ok=True)
 clean_name = re.sub(r'[^a-zA-Z0-9_-]', '_', name.lower()).strip('_') or "sprite"
-file_name = f"{clean_name}_{issue_number}.png"
-save_path = f"images/{file_name}"
+sprite_id = f"{clean_name}_{issue_number}"
+save_path = f"images/{sprite_id}.png"
 
 rgba.save(save_path, "PNG", optimize=True)
 
 new_entry = {
-    "id": f"{clean_name}_{issue_number}",
+    "id": sprite_id,
     "name": name,
     "tags": tags,
+    "size": monster_size,
     "author": author,
     "file": save_path,
     "width": width,
     "height": height,
-    "colors": colors,
-    "compression": compression,
-    "code": code,
+    "colors": enc["paletteSize"],
+    "compression": enc["compression"],
+    "code": enc["code"],
     "hash": pixel_hash
 }
 
@@ -145,8 +131,8 @@ with open(json_path, "w", encoding="utf-8") as f:
 
 with open("bot_message.txt", "w", encoding="utf-8") as f:
     f.write(
-        f"Sprite **{name}** ({width}x{height}, {colors} colors) approved and published!\n\n"
-        f"**Slice & Dice string:**\n```\n{code}\n```"
+        f"Sprite **{name}** (`{sprite_id}`, {width}x{height}, {enc['paletteSize']} colors) published!\n\n"
+        f"**Slice & Dice string:**\n```\n{enc['code']}\n```"
     )
 
-print(f"Published '{name}' ({width}x{height}) by {author}!")
+print(f"Published '{name}' ({sprite_id}) by {author}!")

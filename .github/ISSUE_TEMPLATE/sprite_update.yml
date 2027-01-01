@@ -1,0 +1,62 @@
+name: Update or Delete a Sprite
+description: Only the original uploader (or repo owner) can update or delete a sprite.
+title: "[Update/Delete]: "
+labels: ["sprite-update"]
+body:
+  - type: input
+    id: sprite_id
+    attributes:
+      label: Sprite ID
+      description: Found on the sprite card on the website (e.g., wolf_1).
+      placeholder: "e.g., wolf_1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: action
+    attributes:
+      label: Action
+      options:
+        - update
+        - delete
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: New Sprite Name (optional)
+      description: Leave blank to keep the current name.
+
+  - type: dropdown
+    id: tags
+    attributes:
+      label: New Tags (optional)
+      description: Leave blank to keep current tags.
+      multiple: true
+      options:
+        - hero
+        - monster
+        - item
+        - spell
+        - phase
+        - other
+
+  - type: dropdown
+    id: monster_size
+    attributes:
+      label: New Monster Size (optional)
+      default: 0
+      options:
+        - keep current
+        - none
+        - tiny
+        - hero-sized
+        - big
+        - huge
+
+  - type: textarea
+    id: image
+    attributes:
+      label: New PNG (optional)
+      description: Only drag and drop a new PNG if you are replacing the image.
