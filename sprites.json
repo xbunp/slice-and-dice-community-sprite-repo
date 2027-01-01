@@ -120,5 +120,24 @@
     "compression": 0,
     "code": "352dg82kEo2l0k3sld757g9gw32f8000tnnohca9afebmb4435AurwY3x8h0ph83gwgw0ph85dgs9s9s9ld6o9lh5ow8glhw3oxh1khBho2wowo8W8p3Npbgo3wqw87Eqd7Eq8dj2Mzbdg2Soyo2kxoadh2Eqh8gago1Eq9gahw2Mp8hai1",
     "hash": "d48497dccb8e1e5a985391f9283e4895e7837063d8bdcf3a413b136d63f9697b"
+  },
+  {
+    "id": "lich_804e13",
+    "name": "Lich",
+    "artist": "A3um",
+    "uploader": "xbunp",
+    "tags": [
+      "hero",
+      "monster"
+    ],
+    "size": "hero-sized",
+    "keywords": [],
+    "file": "images/lich_804e13.png",
+    "width": 22,
+    "height": 28,
+    "colors": 19,
+    "compression": 0,
+    "code": "382G402H062I042Jc82K082L162NG32P682mja9a00I35febmlfo94xumkwBljhcTMyl9EFBwvoumgq3lRDhOs7xt5ReYV2CTaU07959SaTH9d81%20bSH80c9d9K7kaRLKKmc9ILyaRH4648m8dnJ1yaQ0WKJduJ1gza0QIL0dau8070wyG82Is5194u0p0auy0w83IbaG64u8o8avq0w0215bbakwa8akxal0207H4lblkfj0kR9P6Cakwallak03PKJJ0qofjieqN609d864hg1h0gNK6dmHsBtgfAsN86Jm8HItgejtNPJmGr1fi5eq46Qc6m6Gqejf464eiH0298m560qjo7o4eC6280m0G4607goji4C62Hm0GWg6gongG6C69I1g0Gog4gW612P14L4q14o05L3P34C70qjo50N60SLgfeg50N0V6gfg42GGVRDV",
+    "hash": "804e13558e9635c5552a47809f54582549fa308226295d9c74d80bcf2e1770a7"
   }
 ]
