@@ -735,7 +735,7 @@
 				<div id="upload-size-group" class="field-group" style="display:none;">
 					<label for="upload-size">Monster Size</label>
 					<select id="upload-size" class="select-control">
-						<option value="none">none</option>
+						<option value="n/a">n/a</option>
 						<option value="tiny">tiny</option>
 						<option value="hero-sized">hero-sized</option>
 						<option value="big">big</option>
@@ -798,10 +798,12 @@
 			applyFilters();
 			} catch (err) {
 			document.getElementById('result-count').textContent = 'Could not load sprites.json';
-			document.getElementById('gallery').innerHTML =
-			'<div class="empty-state">
-				No sprites uploaded yet. Click <strong>+ Upload Sprite</strong> to add the first one!
-			</div>';
+			const gallery = document.getElementById('gallery');
+			gallery.innerHTML = '';
+			const empty = document.createElement('div');
+			empty.className = 'empty-state';
+			empty.textContent = 'No sprites uploaded yet. Click "+ Upload Sprite" above to add the first one!';
+			gallery.appendChild(empty);
 			}
 			}
 
@@ -1307,7 +1309,7 @@
 			name: name,
 			tags: tags.join(',')
 			});
-			if (tags.includes('monster') && size !== 'none') {
+			if (tags.includes('monster') && size !== 'n/a') {
 			params.set('monster_size', size);
 			}
 
