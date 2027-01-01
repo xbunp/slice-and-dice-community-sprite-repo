@@ -589,6 +589,32 @@
 					max-height: 112px;
 					transform: scale(2.5);
 					}
+
+					/* Success Toast Banner */
+					.toast {
+					position: fixed;
+					bottom: 20px;
+					right: 20px;
+					max-width: 420px;
+					background: #0b2920;
+					border: 1px solid var(--green);
+					color: #d1fae5;
+					padding: 14px 16px;
+					border-radius: 10px;
+					box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+					display: none;
+					align-items: center;
+					gap: 12px;
+					z-index: 60;
+					font-size: 0.86rem;
+					}
+					.toast.visible { display: flex; }
+					.toast-actions {
+					display: flex;
+					align-items: center;
+					gap: 8px;
+					flex-shrink: 0;
+					}
 				</style>
 			</head>
 	<body>
@@ -680,6 +706,15 @@
 			All sprites in this repository are submitted by their artists or uploaders with permission for free community use in Slice &amp; Dice mods.
 			Notice an issue or need a takedown? Use <strong>Update / Delete</strong> on any sprite card.
 		</footer>
+
+		<!-- Toast Notification -->
+		<div id="global-toast" class="toast">
+			<span id="toast-message">Sprite submitted!</span>
+			<div class="toast-actions">
+				<button class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="loadSprites(); hideToast();">Refresh</button>
+				<button class="modal-close" style="width:26px; height:26px;" onclick="hideToast()">&times;</button>
+			</div>
+		</div>
 
 		<!-- Inspector / Compression Modal -->
 		<div id="inspect-modal" class="modal-backdrop" onclick="if(event.target===this) closeInspectModal()">
@@ -923,7 +958,7 @@
 			let deletedHashes = new Set();
 			let activeCategory = 'all';
 			let activeMonsterSize = 'all';
-			let activePersonFilter = null; // { role: 'artist' | 'uploader', value: string }
+			let activePersonFilter = null;
 			let previewBgClass = 'bg-dark';
 			let inspectedSprite = null;
 
@@ -936,6 +971,15 @@
 			`https://github.com/${GITHUB_REPO}/issues/new?template=sprite_submission.yml`;
 			document.getElementById('upload-issue-fallback').href =
 			`https://github.com/${GITHUB_REPO}/issues/new?template=sprite_submission.yml`;
+
+			function showToast(msg) {
+			document.getElementById('toast-message').textContent = msg;
+			document.getElementById('global-toast').classList.add('visible');
+			}
+
+			function hideToast() {
+			document.getElementById('global-toast').classList.remove('visible');
+			}
 
 			function normalizeSprite(raw, index) {
 			let tags = Array.isArray(raw.tags)
@@ -1539,6 +1583,10 @@
 
 			/* Web Upload Modal (Cloudflare Worker + Turnstile) */
 			function openUploadModal() {
+			const statusBox = document.getElementById('upload-submit-status');
+			statusBox.style.display = 'none';
+			statusBox.textContent = '';
+
 			document.getElementById('upload-modal').classList.add('open');
 			if (turnstileWidgetId === null && window.turnstile) {
 			turnstileWidgetId = window.turnstile.render('#turnstile-container', {
@@ -1717,7 +1765,6 @@
 			if (!res.ok || !data.ok) {
 			showStatus(data.error || 'Upload failed.', true);
 			} else {
-			showStatus(data.message || 'Uploaded! Refresh in ~45 seconds to see it in the gallery.', false);
 			document.getElementById('upload-name').value = '';
 			document.getElementById('upload-artist').value = '';
 			document.getElementById('upload-keywords').value = '';
@@ -1728,6 +1775,9 @@
 			toggleUploadMonsterSize();
 			uploadPngBase64 = null;
 			uploadValid = false;
+
+			closeUploadModal();
+			showToast(data.message || 'Sprite submitted! It will appear in ~30–60 seconds.');
 			}
 			} catch (err) {
 			showStatus('Network error contacting upload worker. Try again or use GitHub Issues.', true);
