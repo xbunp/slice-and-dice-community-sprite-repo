@@ -22,7 +22,7 @@ body:
         - monster
         - item
         - spell
-		- doc
+        - doc
     validations:
       required: true
 
