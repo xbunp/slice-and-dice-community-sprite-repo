@@ -116,13 +116,17 @@
 					}
 
 					.search-input {
-					flex: 1 1 260px;
 					background: var(--surface);
 					border: 1px solid var(--border);
 					color: var(--text);
 					padding: 9px 12px;
 					border-radius: 6px;
 					font-size: 0.92rem;
+					width: 100%;
+					}
+					.top-controls .search-input {
+					flex: 1 1 260px;
+					width: auto;
 					}
 					.search-input:focus {
 					outline: none;
@@ -469,23 +473,6 @@
 					color: var(--text);
 					}
 
-					.check-grid {
-					display: flex;
-					flex-wrap: wrap;
-					gap: 10px;
-					}
-					.check-item {
-					display: inline-flex;
-					align-items: center;
-					gap: 6px;
-					background: var(--surface-2);
-					border: 1px solid var(--border);
-					padding: 5px 10px;
-					border-radius: 6px;
-					font-size: 0.84rem;
-					cursor: pointer;
-					}
-
 					.info-box {
 					background: #141620;
 					border: 1px solid var(--border);
@@ -685,8 +672,7 @@
 				</div>
 
 				<div class="info-box">
-					Sprites are stored directly in this public GitHub repo so there are zero external servers.
-					Preview and test your PNG here first, then click <strong>Continue to GitHub</strong> to drop the file and auto-publish!
+					Preview and check your PNG here first. When you click <strong>Continue to GitHub</strong>, it opens the submission form with your sprite name filled in—just select your <strong>Tags</strong>, drag &amp; drop your PNG, and click <strong>Create</strong>!
 				</div>
 
 				<div class="field-group">
@@ -707,41 +693,6 @@
 					<label for="upload-name">2. Sprite Name *</label>
 					<input type="text" id="upload-name" class="search-input" placeholder="e.g., Wolf, Ace, Dead Crow">
       </div>
-
-				<div class="field-group">
-					<label>3. Content Tags *</label>
-					<div class="check-grid" id="upload-tags">
-						<label class="check-item">
-							<input type="checkbox" value="hero" onchange="toggleUploadMonsterSize()"> hero
-						</label>
-						<label class="check-item">
-							<input type="checkbox" value="monster" onchange="toggleUploadMonsterSize()"> monster
-						</label>
-						<label class="check-item">
-							<input type="checkbox" value="item" onchange="toggleUploadMonsterSize()"> item
-						</label>
-						<label class="check-item">
-							<input type="checkbox" value="spell" onchange="toggleUploadMonsterSize()"> spell
-						</label>
-						<label class="check-item">
-							<input type="checkbox" value="phase" onchange="toggleUploadMonsterSize()"> phase
-						</label>
-						<label class="check-item">
-							<input type="checkbox" value="other" onchange="toggleUploadMonsterSize()"> other
-						</label>
-					</div>
-				</div>
-
-				<div id="upload-size-group" class="field-group" style="display:none;">
-					<label for="upload-size">Monster Size</label>
-					<select id="upload-size" class="select-control">
-						<option value="n/a">n/a</option>
-						<option value="tiny">tiny</option>
-						<option value="hero-sized">hero-sized</option>
-						<option value="big">big</option>
-						<option value="huge">huge</option>
-					</select>
-				</div>
 
 				<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:6px;">
 					<a id="upload-blank-link" class="link-btn" target="_blank" rel="noopener">Or open blank GitHub form &rarr;</a>
@@ -1231,11 +1182,6 @@
 			document.getElementById('upload-modal').classList.remove('open');
 			}
 
-			function toggleUploadMonsterSize() {
-			const checked = Array.from(document.querySelectorAll('#upload-tags input:checked')).map(i => i.value);
-			document.getElementById('upload-size-group').style.display = checked.includes('monster') ? 'flex' : 'none';
-			}
-
 			const dropzone = document.getElementById('upload-dropzone');
 			dropzone.addEventListener('dragover', e => {
 			e.preventDefault();
@@ -1291,27 +1237,16 @@
 
 			function launchPrefilledIssue() {
 			const name = document.getElementById('upload-name').value.trim();
-			const tags = Array.from(document.querySelectorAll('#upload-tags input:checked')).map(i => i.value);
-			const size = document.getElementById('upload-size').value;
-
 			if (!name) {
 			alert('Please enter a Sprite Name first.');
-			return;
-			}
-			if (tags.length === 0) {
-			alert('Please select at least one Content Tag.');
 			return;
 			}
 
 			const params = new URLSearchParams({
 			template: 'sprite_submission.yml',
 			title: `[Sprite]: ${name}`,
-			name: name,
-			tags: tags.join(',')
+			name: name
 			});
-			if (tags.includes('monster') && size !== 'n/a') {
-			params.set('monster_size', size);
-			}
 
 			window.open(`https://github.com/${GITHUB_REPO}/issues/new?${params.toString()}`, '_blank', 'noopener');
 			}
